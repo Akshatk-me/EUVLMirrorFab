@@ -1,0 +1,15 @@
+# env
+.direnv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# large downloaded tables are reproducible via scripts/fetch_optical_constants.py
+data/raw_nff/
+
+# generated figures are reproducible; keep results/figures out of git
+results/figures/*.png
+results/figures/*.pdf
+results/cache/

@@ -1,0 +1,27 @@
+[project]
+name = "euv-multilayer"
+version = "0.1.0"
+description = "Mo/Si multilayer EUV mirror: fabrication process study, optical modelling, defect simulation"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "pandas>=2.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ipython>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/euvml"]
+
+[tool.uv]
+python-downloads = "never"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
