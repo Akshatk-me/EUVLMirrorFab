@@ -1,8 +1,9 @@
 % Mo/Si multilayer EUV mirrors - fabrication, defects, repairability
-% Course project report, Nanomanufacturing Processes.
+% Course project report, ME6110 Nanomanufacturing Processes.
 %
 % Build:  latexmk -pdf report.tex      (from inside report/)
-% Figures come from report/fig/, refreshed by ../scripts/build_report.sh
+% Figures: report/fig/     - computed here, from studies/ via build_report.sh
+%          report/fig-lit/ - extracted from lit/*.pdf, reproduced with citation
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[T1]{fontenc}
@@ -23,20 +24,19 @@
 \sisetup{detect-all, range-phrase={--}, range-units=single}
 \definecolor{accent}{HTML}{1D4E7A}
 \definecolor{rule}{HTML}{B8C2CC}
+\definecolor{boxbg}{HTML}{F1F4F8}
 \hypersetup{colorlinks=true, allcolors=accent}
 
-\setlist[itemize]{itemsep=2pt, topsep=4pt, leftmargin=1.4em}
-\setlist[enumerate]{itemsep=2pt, topsep=4pt, leftmargin=1.6em}
-\captionsetup{width=0.92\textwidth}
+\setlist[itemize]{itemsep=3pt, topsep=5pt, leftmargin=1.4em}
+\setlist[enumerate]{itemsep=3pt, topsep=5pt, leftmargin=1.6em}
+\captionsetup{width=0.94\textwidth}
 
-% Section headings in the sans face, which keeps the serif for reading only.
 \usepackage{titlesec}
 \titleformat{\section}{\sffamily\large\bfseries\color{accent}}{\thesection}{0.7em}{}
 \titleformat{\subsection}{\sffamily\normalsize\bfseries\color{accent}}{\thesubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{20pt plus 4pt minus 2pt}{8pt}
-\titlespacing*{\subsection}{0pt}{14pt plus 3pt minus 2pt}{5pt}
+\titlespacing*{\section}{0pt}{22pt plus 4pt minus 2pt}{9pt}
+\titlespacing*{\subsection}{0pt}{15pt plus 3pt minus 2pt}{5pt}
 
-% Running head, so a printed copy stays oriented.
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -51,8 +51,17 @@
    \small}
   {\par\vspace{5pt}\color{rule}\hrule height 0.6pt\color{black}\end{minipage}\par\medskip}
 
+% A shaded box for plain-language explanation, so a reader from outside the
+% field can follow the argument without hunting for a glossary.
+\newsavebox{\pwbox}
+\newenvironment{plainwords}[1]
+  {\par\medskip\begin{lrbox}{\pwbox}\begin{minipage}{\dimexpr\textwidth-2em}%
+   \vspace{2pt}\noindent{\sffamily\footnotesize\bfseries\color{accent}#1}\par\vspace{4pt}%
+   \small\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}}
+  {\vspace{2pt}\end{minipage}\end{lrbox}%
+   \noindent\colorbox{boxbg}{\hspace{0.5em}\usebox{\pwbox}\hspace{0.5em}}\par\medskip}
+
 \newcommand{\Rpk}{R_{\mathrm{peak}}}
-\newcommand{\lampk}{\lambda_{\mathrm{peak}}}
 
 \title{\vspace{-12mm}\sffamily\bfseries\color{accent}
   Mo/Si multilayer EUV mirrors:\\[2pt]
@@ -70,502 +79,704 @@ Processes\\[2pt]
 
 \begin{abstract}
 \noindent
-A molybdenum/silicon multilayer reflects extreme ultraviolet light at
-\SI{13.5}{\nano\metre} by summing eighty weak reflections that must arrive in
-phase, which makes the mirror exquisitely sensitive to how it was built. This
-report asks which of the resulting imperfections deserve to be prevented at the
-deposition tool, which can be found by inspection and worked around, and which
-can be repaired after the fact. The question is answered with a transfer-matrix
-optical model, a kinematic growth model for defect replication, and a
-thin-element imaging model, each validated as far as available data allows. Two
-results stand out. Correlated deposition errors cost up to six times more
-reflectance than white noise of the same magnitude, with the damage peaking for
-rate excursions lasting roughly ten layers, which places the process
-specification on the mid-frequency band of the rate signal. Separately, the
-defect sizes that the mask-blank literature treats as critical fall almost
-entirely inside the region where the imaging approximation used here loses its
-validity, so the printability conclusions are reported as scalings and bounds
-with their limits drawn explicitly on the figures. Phase~1 of the project, the
-process-flow survey, and the inspection-tool survey in Phase~4 remain open
-pending further reading; the sections that depend on them are marked.
+The mirrors inside an extreme ultraviolet lithography machine are not ordinary
+mirrors. At a wavelength of \SI{13.5}{\nano\metre} every known material is
+almost perfectly transparent, so a polished surface returns only about four
+parts in a hundred thousand of the light striking it. A usable mirror has
+therefore to be built as a stack of roughly eighty alternating layers of
+molybdenum and silicon, each only a few nanometres thick, arranged so that the
+eighty feeble reflections all arrive back at the surface in step with one
+another and add up. Because the mirror works by adding waves in step, its
+performance depends on layer thicknesses held to a few tens of picometres,
+which is a fraction of an atomic diameter, and a single bump one nanometre high
+on the substrate underneath the stack can be enough to spoil the image printed
+on the wafer.
+
+This report asks a practical question about those imperfections. When a mirror
+or a mask blank comes out of the coating machine slightly wrong, which faults
+are worth eliminating at the deposition tool, which are better found by
+inspection and then worked around, and which can be repaired afterwards? The
+question is approached by building and testing three models: a transfer-matrix
+model of the optics, a growth model describing how a defect on the substrate is
+copied upward as layers are deposited, and a simple imaging model that decides
+whether the resulting surface distortion actually prints.
+
+Two findings are reported in detail. Deposition errors that persist over
+several consecutive layers cost up to six times more reflectance than random
+errors of the same size, and the damage is worst when the error lasts for about
+ten layers, which tells a process engineer to specify the medium-term stability
+of the deposition rate rather than its instantaneous noise. Separately, the
+defect sizes that industry regards as most dangerous fall almost entirely
+inside the region where our imaging approximation stops being trustworthy, so
+those printability results are reported as trends and bounds with the limits of
+validity drawn directly onto the figures. The survey of the manufacturing
+process and the survey of inspection tools both remain incomplete, and every
+section depending on them is marked as such.
 \end{abstract}
 
 \vspace{4mm}
 {\footnotesize\sffamily\color{accent}\noindent
-Status at the time of writing: Phases 0, 2 and 3 complete. Phase 1 and the
-tool survey in Phase 4 are blocked on literature. Validation-ladder rungs 1--4
-pass; rung 5 is not started. 32 tests pass and all thirteen figures regenerate
-from the study scripts.}
+Status at the time of writing: Phases 0, 2 and 3 of the project plan are
+complete. Phase 1, the process-flow survey, and the inspection-tool survey in
+Phase 4 are blocked pending further reading. Four of the five validation checks
+pass and the fifth has not been attempted. 32 automated tests pass, and every
+computed figure regenerates from the analysis scripts.}
 
 \clearpage
 \tableofcontents
 \clearpage
 
 
-\section{Introduction}
+\section{Introduction: why eleven mirrors make a single nanometre matter}
 
-An extreme ultraviolet scanner images a mask onto a wafer using roughly eleven
-reflections. Each of those reflections happens at a multilayer mirror whose
-peak reflectance is a little over seventy percent, so the light arriving at the
-wafer is a few percent of the light that left the source. Every tenth of a
-percent of reflectance lost at one mirror is multiplied eleven times over by
-the time it reaches the resist. This arithmetic is what gives the manufacture of
-these mirrors its unusual character: tolerances are measured in picometres, and
-a defect a single nanometre tall on the substrate is an industrial problem.
+Modern microprocessors are made by projecting a pattern onto a silicon wafer
+coated with a light-sensitive film, in much the same way that a photographic
+enlarger projects a negative onto photographic paper. The smallest feature such
+a machine can print is set roughly by the wavelength of light it uses, so the
+history of the semiconductor industry has largely been a march toward shorter
+and shorter wavelengths. Figure~\ref{fig:roadmap} shows that march. Each step
+down in wavelength, from mercury lamps through krypton fluoride and argon
+fluoride lasers, bought another few years of shrinking features, and the last
+step on that chart is to extreme ultraviolet light at \SI{13.5}{\nano\metre},
+roughly fourteen times shorter than the deep ultraviolet it replaced.
 
-The project behind this report began from a question about response rather than
-about measurement. Given that a mirror or a mask blank will always emerge from
-the process with some imperfection, which imperfections should be designed out
-at the deposition tool, which should be detected and accommodated, and which
-can be corrected afterwards? Those three responses carry very different costs,
-and the boundaries between them are set partly by physics and partly by
-economics. The physics half can be computed, and computing it is what the
-following sections do.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig-lit/wang-fig1-1-roadmap.jpg}
+\caption{The lithography roadmap, showing printed feature size falling by
+nearly three orders of magnitude between 1970 and 2015, alongside the exposure
+wavelength used in each era. The final entry, circled at the lower right, is
+extreme ultraviolet at \SI{13.5}{\nano\metre}, the wavelength this report
+concerns itself with. Reproduced for classroom use from Wang~\cite{wang2017},
+Fig.~1.1, which in turn credits an industry roadmap.}
+\label{fig:roadmap}
+\end{figure}
 
-The report follows the order in which the work was done, because that order
-reflects a dependency rather than a chronology. Section~\ref{sec:stack}
-establishes the handful of numbers that govern everything downstream.
-Section~\ref{sec:trust} describes how the optical model was tested, which
-matters because the first two tests it failed revealed genuine errors.
-Sections~\ref{sec:ideal} to~\ref{sec:interfaces} then characterise the perfect
-mirror and the cost of departing from it, and
-Sections~\ref{sec:growth} and~\ref{sec:print} follow a substrate defect up
-through the stack and ask whether it prints. Section~\ref{sec:decide} assembles
-the decision framework that the original question asked for, and
-Sections~\ref{sec:limits} and~\ref{sec:next} set out plainly what the work
-cannot support and what would be needed to extend it.
+That final step came at an awkward price. Extreme ultraviolet light is absorbed
+by essentially everything, including air and including ordinary glass lenses, so
+the whole optical system has to operate in vacuum and has to be built from
+mirrors rather than lenses. A scanner carries roughly eleven of these mirrors
+between the light source and the wafer, and each one returns a little over
+seventy percent of the light reaching it. Multiplying eleven such reflections
+together leaves only a few percent of the original light, so the machine is
+permanently short of photons and every fraction of a percent of reflectance is
+worth real money.
 
-Three habits run through the whole project and are worth stating once. Every
-number is either computed here, measured, or cited, and the provenance is
-recorded. Where a parameter has not been calibrated, the conclusions that
-depend on it are given as bounds across its plausible range. Where a model is
-being used outside its domain of validity, the boundary is drawn on the figure
-rather than described in a footnote.
+That multiplication is the reason this project exists. A loss of one percentage
+point of reflectance at each mirror, taking each from \SI{73.7}{\percent} to
+\SI{72.7}{\percent}, removes about fourteen percent of the light arriving at
+the wafer, which translates directly into fourteen percent fewer wafers printed
+per hour. Tolerances that would seem absurd in any other branch of
+manufacturing therefore become routine here, and the interesting question
+becomes how to respond when a mirror inevitably falls short of them.
+
+The project asks that question in a specific form. Given that a mirror or a
+mask blank will always emerge carrying some imperfection, which imperfections
+should be engineered out at the deposition tool, which should be found by
+inspection and then accommodated, and which can be corrected after the fact?
+Those three responses carry very different costs, and the boundary between them
+is fixed partly by physics and partly by economics. The physics half can be
+computed, and computing it is the work reported here.
+
+\begin{plainwords}{A few terms used throughout, in plain language}
+\textbf{Mask blank.} The reflective plate carrying the pattern to be printed.
+It is a thick, extremely flat glass substrate coated with the Mo/Si multilayer
+stack, a thin protective cap, and then an absorbing layer in which the pattern
+is etched. Figure~\ref{fig:blank} shows the whole arrangement.
+
+\textbf{Reflectance, written $R$.} The fraction of incident light energy
+returned. A good Mo/Si mirror reaches about $0.74$, returning seventy-four
+percent of what it receives.
+
+\textbf{Bandwidth.} These mirrors reflect well over only a narrow range of
+wavelengths, about \SI{0.6}{\nano\metre} wide. Outside that window the
+reflections stop adding in step and the reflectance collapses, so every mirror
+in a machine must be tuned to the same wavelength as all the others.
+
+\textbf{Picometre.} One thousandth of a nanometre. A silicon atom is roughly
+\SI{0.2}{\nano\metre} across, so a tolerance of \SI{50}{\pico\metre} amounts to
+a quarter of an atomic diameter.
+
+\textbf{Defocus.} How far the wafer sits from the position of sharpest image.
+It matters here because certain defects are invisible when perfectly focused
+and obvious when slightly out of focus.
+
+\textbf{Phase defect.} A defect that barely changes how much light returns and
+instead changes \emph{when} it returns, delaying part of the reflected wave
+relative to the rest. These are the hardest defects to detect and, as
+Section~\ref{sec:print} explains, essentially impossible to repair.
+
+\textbf{CD change.} Critical dimension change, meaning how much the width of a
+printed line shifts because of a defect. Mask shops use a few percent of CD
+change as the threshold separating a defect worth worrying about from one that
+can be safely ignored.
+\end{plainwords}
+
+The report follows the order in which the work was actually done, because that
+order reflects a genuine dependency rather than mere chronology.
+Section~\ref{sec:stack} establishes the handful of numbers governing everything
+downstream. Section~\ref{sec:trust} describes how the optical model was tested,
+which matters a great deal, because the first searching test it faced revealed
+two real errors that every earlier result had quietly inherited.
+Sections~\ref{sec:ideal} through~\ref{sec:interfaces} characterise a perfect
+mirror and work out the cost of departing from it in each of the ways a real
+coating machine departs from it. Sections~\ref{sec:growth}
+and~\ref{sec:print} follow a single bump on the substrate up through the
+coating and into the printed image. Section~\ref{sec:decide} assembles the
+decision framework the opening question asked for, and
+Sections~\ref{sec:limits} and~\ref{sec:next} state plainly what the work cannot
+support and what would be needed to extend it.
+
+Three habits run through the project and are worth stating once at the outset.
+Every number is either computed here, measured, or taken from a cited source,
+with its provenance recorded alongside it. Where a parameter has never been
+calibrated against measurement, the conclusions depending on it are reported as
+bounds spanning its plausible range rather than as single values. Where a model
+is pushed outside the conditions it was derived for, the boundary is drawn onto
+the figure itself, so a reader can see at a glance which part of a result is
+trustworthy.
 
 
-\section{Why the mirror must be a stack}
+\section{A single polished surface reflects four parts in a hundred thousand,
+so the mirror is built from eighty surfaces working in step}
 \label{sec:stack}
 
-At \SI{13.5}{\nano\metre} all materials are nearly transparent and their
-refractive indices sit within about ten percent of unity. Writing the index as
-$n = 1 - \delta - i\beta$, molybdenum has $\delta = 0.0762$ and silicon has
-$\delta = 0.00100$. The optical contrast available at any single interface is
-therefore tiny, and a lone Si/Mo boundary at \ang{6} from the normal reflects
-$4.4\times10^{-5}$ of the incident light. No choice of materials rescues this,
-since it follows from how weakly matter interacts with light at this
-wavelength.
+At \SI{13.5}{\nano\metre} all materials are very nearly transparent, and their
+refractive indices sit within about ten percent of the value for empty space.
+It is conventional in this field to write the refractive index as
+$n = 1 - \delta - i\beta$, where $\delta$ measures how strongly the material
+bends and scatters light and $\beta$ measures how strongly it absorbs light.
+Molybdenum has $\delta = 0.0762$ and silicon has $\delta = 0.00100$, so even
+the better of the two scatters only weakly.
 
-The way forward is to abandon the idea of one strong reflection and instead
-collect many weak ones. Alternating molybdenum and silicon with a period near
-\SI{6.95}{\nano\metre} arranges for the small amplitude returned by each
-interface to arrive at the surface in phase with all the others. Forty periods
-carry the reflectance from $4.4\times10^{-5}$ to $0.73$. The phase condition
-that makes this work is also the origin of the severe thickness tolerances
-examined in Section~\ref{sec:errors}, since any error in a layer thickness
-mistimes one of the eighty contributions.
+The consequence is severe. A single boundary between silicon and molybdenum,
+illuminated at \ang{6} away from perpendicular, returns
+$4.4\times10^{-5}$ of the light falling on it, which is about four parts in a
+hundred thousand. No cleverness in choosing materials escapes this, because it
+follows from the basic weakness of the interaction between matter and light at
+this wavelength.
 
-The stack stops improving once the light can no longer reach the bottom of it.
-Molybdenum attenuates with a characteristic length of \SI{167}{\nano\metre} at
-this wavelength, and forty periods amount to \SI{278}{\nano\metre} of material.
-Sweeping the number of periods confirms the consequence: reflectance reaches
-ninety-nine percent of its saturated value at $N = 42$, and layers deposited
-beyond roughly fifty periods sit in darkness and contribute nothing but
-deposition time. The same decay explains an asymmetry that matters a great deal
-later. A defect buried thirty periods down is nearly invisible, because the
-field that would have to scatter from it has already died away, whereas a
-defect at the substrate that propagates upward to the surface sits in the full
-field and matters enormously.
+The way forward is to abandon the idea of obtaining one strong reflection and
+to collect a great many weak ones instead. If molybdenum and silicon are
+alternated with a repeat distance of about \SI{6.95}{\nano\metre}, the small
+amplitude returned from each boundary travels back to the surface having
+accumulated precisely the right extra delay to arrive in step with the
+amplitude returned from every other boundary. Waves arriving in step add
+together, so forty repeats of the pair, giving eighty boundaries, carry the
+reflectance from $4.4\times10^{-5}$ all the way to $0.73$. That is the whole
+idea behind a multilayer mirror, and the requirement that eighty contributions
+arrive in step is exactly what makes the thickness tolerances of
+Section~\ref{sec:errors} so unforgiving, since an error in any one layer
+mistimes one of those eighty contributions.
 
-Silicon earns its place as the spacer through an accident of its electronic
-structure. Its L absorption edge lies just below \SI{100}{\electronvolt}, and
-$\beta$ for silicon rises by roughly a factor of six between \SI{13.0}{} and
-\SI{12.0}{\nano\metre} as that edge is crossed. Working on the
-long-wavelength side of the edge gives $\beta_{\mathrm{Si}} = 0.0018$ against
-$\beta_{\mathrm{Mo}} = 0.0064$, so silicon transmits while molybdenum
-scatters. The wavelength is pinned from the other direction by where tin plasma
-emits efficiently, and the two constraints were settled together historically;
-that second half of the argument is not yet sourced in this draft and is listed
-in Section~\ref{sec:next}.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.64\textwidth]{fig-lit/wang-fig2-2-blank-and-defects.jpg}
+\caption{(a) The structure of a real extreme ultraviolet mask blank. A thick
+low-thermal-expansion glass substrate carries the \SI{280}{\nano\metre} Mo/Si
+multilayer stack, a thin capping layer protecting it from oxidation, and a
+roughly \SI{70}{\nano\metre} absorbing layer in which the pattern is etched.
+(b) Electron and atomic-force microscope images of the defects this report is
+concerned with, showing a pit in the substrate, a particle lying on the
+substrate, and a particle landing partway through the coating, with their
+approximate relative frequencies. Reproduced for classroom use from
+Wang~\cite{wang2017}, Fig.~2.2.}
+\label{fig:blank}
+\end{figure}
 
-\begin{keyresult}{The number that gives the project its stakes}
-Eleven mirrors in series at $\Rpk = 0.737$ transmit \SI{3.9}{\percent} of the
-incident light. Dropping each mirror by one percentage point of reflectance, to
-$0.727$, removes about fourteen percent of the light reaching the wafer. A
-sensitivity analysis quoted in thousandths of $R$ therefore reports an
-engineering currency rather than an excess of precision.
+\subsection{The stack stops improving beyond about forty repeats, because the
+light never reaches the bottom}
+
+Molybdenum absorbs extreme ultraviolet light over a characteristic distance of
+\SI{167}{\nano\metre}, and forty repeats amount to \SI{278}{\nano\metre} of
+material, so light entering the top of the stack has largely died away before
+reaching the bottom. Sweeping the number of repeats confirms what that implies:
+reflectance climbs steeply at first, reaches ninety-nine percent of its final
+value at forty-two repeats, and then flattens out completely. Layers deposited
+beyond roughly fifty repeats sit in darkness and contribute nothing except
+deposition time and cost.
+
+The same decay produces an asymmetry that becomes important much later. A
+defect buried thirty repeats down is nearly invisible, because the light that
+would have to scatter from it has been absorbed before reaching that depth. A
+defect sitting at the substrate, however, is copied upward by the growth of
+each successive layer, as Section~\ref{sec:growth} describes, and it can
+therefore arrive at the top surface where the light is still strong. Defects at
+the very top and defects at the very bottom are dangerous for opposite reasons,
+and defects in the middle are comparatively harmless.
+
+\subsection{Why the wavelength is 13.5~nm rather than something
+more convenient}
+
+Silicon earns its place as the spacer material through a quirk of its
+electronic structure. Every element absorbs much more strongly just above
+certain photon energies, where the light becomes energetic enough to eject an
+electron from a particular shell, and for silicon one such threshold, called the
+L edge, falls just below \SI{100}{\electronvolt}. Evaluating the absorption
+coefficient $\beta$ for silicon across that region shows it rising by roughly a
+factor of six between \SI{13.0}{} and \SI{12.0}{\nano\metre} as the edge is
+crossed.
+
+Working on the long-wavelength side of that edge, which is to say at slightly
+lower photon energy, keeps silicon almost transparent, with
+$\beta_{\mathrm{Si}} = 0.0018$ against $\beta_{\mathrm{Mo}} = 0.0064$ for
+molybdenum. The pairing then does exactly what a multilayer mirror needs:
+molybdenum provides scattering contrast at each boundary while silicon provides
+a nearly lossless spacer in between. The wavelength is pinned from the other
+direction by the light source, since tin plasma happens to emit strongly near
+\SI{13.5}{\nano\metre}, and the two constraints were settled together as the
+technology developed. That second half of the argument is not yet properly
+sourced in this draft and appears among the outstanding items in
+Section~\ref{sec:next}.
+
+\begin{keyresult}{The arithmetic that gives this project its stakes}
+Eleven mirrors in series, each returning $\Rpk = 0.737$, transmit
+\SI{3.9}{\percent} of the light entering the system. If every mirror loses one
+percentage point of reflectance, falling to $0.727$, the light reaching the
+wafer drops by about fourteen percent and the machine prints fourteen percent
+fewer wafers per hour. A sensitivity analysis quoted in thousandths of $R$ is
+therefore reporting an economically meaningful quantity rather than indulging in
+unnecessary precision.
 \end{keyresult}
 
 
-\section{Earning confidence in the model}
+\section{Testing the model: an energy audit found two errors that a reflectance
+curve would never have revealed}
 \label{sec:trust}
 
-A reflectance curve makes a poor test of a reflectance solver. Nearly any sign
-error, index slip or misapplied Fresnel coefficient still produces a curve
-lying between zero and one with a peak somewhere near \SI{13.5}{\nano\metre},
-and such a curve looks entirely plausible. The model was therefore tested
-against a ladder of five checks, chosen so that each is inexpensive and each
-catches a different class of mistake.
+Before any of the results in this report could be trusted, the optical model
+producing them had to be tested, and testing it turned out to be less
+straightforward than it sounds. The difficulty is that the obvious check is
+almost useless. Nearly any mistake one can make in this kind of calculation,
+whether a sign error, a mis-numbered layer or a wrongly applied boundary
+condition, still produces a reflectance curve lying between zero and one with a
+peak somewhere near \SI{13.5}{\nano\metre}. Such a curve looks entirely
+convincing, and comparing it against expectation confirms nothing at all.
+
+The model was therefore put through a ladder of five checks, arranged so that
+each is cheap to perform and each catches a different class of error. The
+ladder is climbed in order, because a failure at a lower rung makes the results
+of a higher rung meaningless.
 
 \begin{table}[htbp]
 \centering\small\sffamily
-\begin{tabular}{@{}clp{62mm}l@{}}
+\begin{tabular}{@{}clp{55mm}l@{}}
 \toprule
-\textbf{Rung} & \textbf{Check} & \textbf{What it catches} & \textbf{Status}\\
+\textbf{Rung} & \textbf{What is checked} & \textbf{What it would catch} & \textbf{Outcome}\\
 \midrule
-1 & Orientation numbers & Bad optical constants, unit errors & pass\\
-2 & Analytic Bragg and phase budget & Sign and convention errors & pass\\
-3 & Energy conservation & Essentially everything else & pass\\
-4 & Published measured curve & Absolute accuracy, densities & pass\\
-5 & Rigorous solver spot-check & The thin-element approximation & not started\\
+1 & Basic physical quantities & Wrong material data, unit mix-ups & pass\\
+2 & Hand-derived formulae & Sign and convention errors & pass\\
+3 & Conservation of energy & Almost everything else & pass, after two fixes\\
+4 & A published measured curve & Errors of absolute accuracy & pass\\
+5 & A rigorous independent solver & The imaging approximation & not attempted\\
 \bottomrule
 \end{tabular}
-\caption{The validation ladder. Rungs were climbed in order, and rung~3 was
-reached only after the two analytic checks above it had passed.}
+\caption{The five validation checks applied to the optical model. Rung 3 is the
+one that did real work, and Section~\ref{sec:print} explains why rung 5 remains
+the most valuable piece of unfinished business in the project.}
 \end{table}
 
-\subsection{Energy conservation, staged so that failures localise}
+\subsection{Why conservation of energy is such a searching test}
 
-For a layered stack bounded by vacuum above and a substrate below, reflectance,
-transmittance and absorptance must sum to unity. A solver containing a genuine
-error has no reason to satisfy that identity, which is what makes it the
-strongest test available. It was applied in two stages, because the two stages
-fail in distinguishable ways.
+For a stack of layers with vacuum above and a substrate below, the light
+arriving must end up in one of three places: reflected back out, transmitted
+through into the substrate, or absorbed somewhere inside. Those three
+fractions, written $R$, $T$ and $A$, are therefore required to add up to
+exactly one. This is an identity rather than an approximation, and a model
+containing a genuine error has no particular reason to satisfy it, which is what
+makes it the most searching test available.
 
-The first stage replaces the materials with artificial lossless ones, setting
-$\beta = 0$ so that $A$ vanishes and $R + T$ must equal one exactly. This
-exercises the reflection and transmission amplitudes alone and touches no
-field calculation. It passed to $4\times10^{-16}$ at \ang{0}, \ang{6}, \ang{20}
-and \ang{45}, establishing that the reflectance path was sound as delivered.
+The test was applied in two stages, because the two stages fail in
+distinguishable ways and that distinction is what localises a fault. In the
+first stage the real materials were temporarily replaced by artificial lossless
+ones, with the absorption coefficient set to zero, so that $A$ must vanish and
+$R + T$ must equal one exactly. This exercises only the reflection and
+transmission calculations and touches none of the machinery computing the light
+field inside the stack. It passed to within $4\times10^{-16}$, which is the
+precision limit of the arithmetic itself, at every angle tested from
+perpendicular out to \ang{45}. The reflection calculation was therefore correct
+as delivered.
 
-The second stage restores the real absorbing materials and obtains $A$ by
-integrating the absorbed power density through the stack. It returned
-$1.066$. Since the first stage had passed, the error was confined to the field
-and absorption path, and two independent errors were found there.
+The second stage restored the real absorbing materials and obtained $A$ by
+integrating the absorbed power through the depth of the stack. The three
+fractions now summed to $1.066$, overshooting by more than six percent. Because
+the first stage had already cleared the reflection calculation, the fault had
+to lie in the field or absorption calculation, and two independent errors were
+found there.
 
-The first concerned a missing propagator. The routine advancing the downward
-field amplitude from one layer to the next used a relation that holds at the
-first interface and fails at every subsequent one. The amplitude is referenced
-at the top of a medium while the reflection coefficient is referenced at its
-bottom, so each step requires the one-way factor $\exp(-ik_zd)$ between those
-two planes. Omitting it leaves the field undiminished as it crosses each layer,
-so $|E|^2$ deep in the stack grows far beyond its true value and absorption is
-badly over-counted. This was the error that the project's audit notes had
-flagged as suspected and unproven, and it proved to be real.
+The first was a missing propagation factor. The routine carrying the light
+amplitude downward from one layer to the next was using a relation that happens
+to be correct at the very first boundary and wrong at every boundary after it.
+The amplitude is bookkept at the top of each layer while the reflection
+coefficient is bookkept at its bottom, so each step needs an additional factor
+describing the light's travel between those two planes. Omitting that factor
+leaves the light undiminished as it crosses each layer, so the computed
+intensity deep inside the stack grows far beyond its true value and the
+absorption is badly overcounted. This was precisely the fault the project's own
+audit notes had flagged as suspected and unproven, and it proved to be real.
 
-The second was a missing refractive index. The absorbed power density was
-computed as $4\pi\beta/\lambda$ where the correct expression carries a factor
-of $\mathrm{Re}(n)$, since the imaginary permittivity is
-$\varepsilon'' = 2n'n''$ rather than $2n''$. The resulting over-count equals
-$\delta$, which reaches \SI{7.6}{\percent} in molybdenum, and molybdenum is
-where almost all of the absorption occurs. On its own this error placed the
-total at $1.015$.
+The second error was a missing refractive index. The absorbed power per unit
+volume had been computed as $4\pi\beta/\lambda$, where the correct expression
+carries an extra factor of $\mathrm{Re}(n)$, because the quantity governing
+absorption is $\varepsilon'' = 2n'n''$ rather than $2n''$. The resulting
+overcount equals $\delta$, which reaches \SI{7.6}{\percent} in molybdenum, and
+molybdenum is where almost all the absorption happens. Acting alone this error
+put the total at $1.015$.
 
-A third and smaller problem emerged alongside them: the field routine had its
-interface model fixed internally, so it disagreed silently with the reflectance
-path for any stack carrying non-zero roughness, unbalancing the books by about
-\SI{1.2}{\percent} while presenting as a physics puzzle. With all three
-corrected, the residual settles at roughly $2.5\times10^{-8}$ across one to
-sixty periods, \ang{0} to \ang{45}, capped and uncapped, limited by the depth
-sampling of the absorption integral rather than by the physics.
+A third and smaller problem surfaced while fixing those two. The field routine
+had its description of interface quality fixed internally, so it disagreed
+silently with the reflection routine for any stack carrying surface roughness,
+unbalancing the energy books by about \SI{1.2}{\percent} while presenting as a
+physics puzzle rather than a bookkeeping one. With all three corrected, the
+residual settles at roughly $2.5\times10^{-8}$ across one to sixty repeats and
+every angle tested, and what remains is set by how finely the absorption
+integral is sampled rather than by any error in the physics.
 
-\subsection{A test that had preserved the bug}
+\subsection{A test whose threshold had quietly preserved the bug}
 
-Repairing the absorption revealed something worth recording. An existing test
-asserted that mean absorption in molybdenum exceeded three times that in
-silicon. Its threshold had been calibrated while the second error was inflating
-molybdenum's share, so correcting the physics caused the test to fail: the true
-ratio is $2.84$.
+Repairing the absorption calculation exposed something worth recording, because
+it is a general lesson about how automated tests can go wrong. One existing test
+asserted that average absorption in molybdenum exceeded three times the average
+in silicon. Its threshold of three had been chosen by inspection at a time when
+the second error was inflating molybdenum's share, so correcting the physics
+caused the test to fail, the true ratio being $2.84$.
 
-The threshold was replaced rather than relaxed. The ratio is now bounded from
-above by the ratio of per-volume absorption coefficients,
-$(\beta\,\mathrm{Re}\,n)_{\mathrm{Mo}}/(\beta\,\mathrm{Re}\,n)_{\mathrm{Si}}
-\approx 3.25$, and from below by $2.5$. The measured value is required to lie
-beneath the coefficient ratio, since the standing wave is deliberately arranged
-to hold field out of the absorbing layer, which is the same physics that fixes
-the optimum molybdenum fraction in Section~\ref{sec:ideal}. A test carrying a
-hand-tuned threshold will faithfully preserve whichever bug was present when it
-was written, and bounding it by a quantity that can be derived avoids that.
+The threshold was replaced rather than merely loosened. The ratio is now
+constrained from above by the ratio of the two materials' absorption
+coefficients per unit volume, which is about $3.25$, and from below by $2.5$.
+The measured value is \emph{required} to fall beneath the coefficient ratio,
+because the stack arranges its internal light field so as to keep intensity out
+of the absorbing molybdenum layers, which is the same piece of physics that
+fixes the optimum layer proportion discussed in Section~\ref{sec:ideal}. A test
+carrying a hand-chosen threshold will faithfully preserve whatever bug happened
+to be present when it was written, whereas a test bounded by a quantity that
+can be derived independently will not.
 
-\subsection{Rung 4: against a measured mirror}
+\subsection{Checking against a mirror somebody actually measured}
 
-Attwood~\cite{attwood} reports a measured reflectance curve for a forty-pair
-Mo/Si mirror of period \SI{6.77}{\nano\metre} and $\Gamma = 0.45$, coated at
-Lawrence Livermore and measured at Lawrence Berkeley, together with the
-sharp-interface value he computes for the same stack and the interface
-parameter needed to reconcile the two. All three can be checked at once.
+Attwood~\cite{attwood} reports a measured reflectance curve for a forty-repeat
+Mo/Si mirror of period \SI{6.77}{\nano\metre}, coated at Lawrence Livermore and
+measured at Lawrence Berkeley, and gives alongside it both the value he
+calculates for an idealised version of the same stack and the amount of
+interface imperfection needed to reconcile calculation with measurement. All
+three numbers can be checked at once, which makes this an unusually
+informative comparison.
 
 \begin{table}[htbp]
 \centering\small\sffamily
 \begin{tabular}{@{}lccc@{}}
 \toprule
- & \textbf{Reference} & \textbf{This model} & \textbf{Difference}\\
+ & \textbf{Published} & \textbf{This model} & \textbf{Difference}\\
 \midrule
-Sharp-interface $\Rpk$ & 0.74 & 0.7320 & $-0.008$\\
-$\lampk$ & \SI{13.2}{\nano\metre} & \SI{13.166}{\nano\metre} & \SI{-34}{\pico\metre}\\
+Idealised sharp-interface $\Rpk$ & 0.74 & 0.7320 & $-0.008$\\
+Peak wavelength & \SI{13.2}{\nano\metre} & \SI{13.166}{\nano\metre} & \SI{-34}{\pico\metre}\\
 Measured $\Rpk$ & 0.665 & --- & ---\\
-With Debye--Waller $\sigma = \SI{6.5}{\angstrom}$ & 0.665 target & 0.6758 & $+0.011$\\
+Reconciled with $\sigma = \SI{6.5}{\angstrom}$ & 0.665 target & 0.6758 & $+0.011$\\
 \bottomrule
 \end{tabular}
 \caption{Validation against a published measured mirror. Agreement is within
 about one point of reflectance on all three comparisons.}
 \end{table}
 
-The residual gap on the sharp-interface figure has a cause that Attwood himself
-identifies: variation in the density of the deposited layers, together with the
-accuracy of the atomic scattering factors near the silicon L edge, accounts for
+The small remaining gap on the idealised figure has a cause Attwood identifies
+himself: variation in the density of the deposited layers, combined with the
+accuracy of the tabulated atomic data near the silicon L edge, accounts for
 differences of order two percent. The optical constants used here come from
-tabulated scattering factors evaluated at bulk density, which is precisely that
-effect, and layer density is already recorded as the project's most tunable
-assumption. This comparison is now pinned as a test and is the only anchor the
-project has to measured data.
+exactly those tables, evaluated at textbook bulk densities, so this comparison
+reproduces a known limitation rather than revealing a new one. Layer density is
+already recorded in the project as its most tunable assumption. This comparison
+is now locked in as an automated test, and it is the only anchor the project
+has to real measured data.
 
 
-\section{The ideal mirror}
+\section{The perfect mirror reflects 73.7\% over a narrow band,
+and deliberately keeps its molybdenum thin}
 \label{sec:ideal}
 
-With the model earning its keep, the perfect stack can be characterised and,
-more usefully, explained.
+With the model shown to be sound, the behaviour of a perfect stack can be
+characterised and, more usefully, explained.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{fig/01_spectrum.png}
-\caption{Reflectance of the ideal forty-period stack. The resonance spans
-\SI{0.635}{\nano\metre} on a \SI{13.5}{\nano\metre} carrier, under five
-percent, and every mirror in the train must land inside it.}
+\caption{Reflectance of the ideal forty-repeat stack as wavelength is varied.
+The useful band spans \SI{0.635}{\nano\metre} on a \SI{13.5}{\nano\metre}
+carrier, which is under five percent, and every mirror in a machine has to be
+tuned to land inside it.}
 \end{figure}
 
-\begin{keyresult}{Conditions for every figure in this report}
-Unless a caption says otherwise, all figures use a Mo/Si stack of period
-\SI{6.951}{\nano\metre} at $\gamma = 0.4$ with no capping layer, illuminated
-at \SI{13.5}{\nano\metre} and \ang{6} from the surface normal, with sharp
-interfaces and s-polarisation. Angles throughout are measured from the normal
-rather than from the surface, which differs from the grazing-angle convention
-used in parts of the X-ray literature. Defect figures additionally use the
-$k^2$ relaxation law of Section~\ref{sec:growth} with a smoothing length of
-\SI{7}{\nano\metre}, and imaging figures use $\mathrm{NA} = 0.33$ at
-$4\times$ reduction with coherent single-plane-wave illumination.
+\begin{keyresult}{Conditions for every computed figure in this report}
+Unless a caption says otherwise, all computed figures use a Mo/Si stack of
+period \SI{6.951}{\nano\metre} with molybdenum occupying \SI{40}{\percent} of
+each repeat and no capping layer, illuminated at \SI{13.5}{\nano\metre} and
+\ang{6} away from perpendicular, with perfectly sharp interfaces and a single
+polarisation. Angles are measured away from the perpendicular rather than away
+from the surface, which is the opposite of the convention used in parts of the
+X-ray literature. Defect figures additionally use the smoothing law of
+Section~\ref{sec:growth} with a smoothing length of \SI{7}{\nano\metre}, and
+imaging figures assume a numerical aperture of $0.33$ at four-times reduction
+with idealised illumination.
 \end{keyresult}
 
-\subsection{A default that sat off resonance}
+\subsection{The stack builder's default period sat 70~pm off
+resonance, which is enough to matter}
 
-The first finding concerned bookkeeping rather than physics. The stack builder
-took its default period of \SI{6.990}{\nano\metre} from the corrected Bragg
-estimate, and that estimate carries an error of about \SI{0.8}{\percent}, so
-the default stack peaked at \SI{13.570}{\nano\metre}, some \SI{70}{\pico\metre}
-away from target. Tuning numerically gives \SI{6.951}{\nano\metre}.
+The first thing the study found had to do with bookkeeping rather than physics.
+The code that builds a stack took its default repeat distance of
+\SI{6.990}{\nano\metre} from an approximate formula, and that formula is itself
+about \SI{0.8}{\percent} too large, so the default stack had its peak at
+\SI{13.570}{\nano\metre} rather than at \SI{13.5}{\nano\metre}. Tuning the
+period numerically until the peak lands where it should gives
+\SI{6.951}{\nano\metre}.
 
-Seventy picometres invites being dismissed. It amounts to eleven percent of the
-bandwidth, and a systematic offset of that size shared by eleven mirrors that
-must all agree represents a real de-tuning of the train. The study now tunes
-explicitly and reports both figures. On the tuned fifty-period stack the
-project's targets reproduce cleanly, giving $\Rpk = 0.7370$,
-$\lampk = \SI{13.4995}{\nano\metre}$ and a bandwidth of
-\SI{0.6056}{\nano\metre}.
+Seventy picometres invites being dismissed as negligible, and it is worth
+seeing why it cannot be. It amounts to eleven percent of the mirror's whole
+usable bandwidth, and a systematic offset of that size shared by eleven mirrors
+that all have to agree with one another represents a real detuning of the
+complete optical system. The study now tunes the period explicitly and reports
+both numbers side by side. On the correctly tuned fifty-repeat stack the
+project's target figures reproduce cleanly, giving $\Rpk = 0.7370$, a peak at
+\SI{13.4995}{\nano\metre} and a bandwidth of \SI{0.6056}{\nano\metre}.
 
-There is a decision embedded here that the project has deliberately left open.
-The default could move to the on-resonance value, or it could stay at the
-analytic estimate and be documented as such. Keeping it has something to
-recommend it, since the gap between the estimate and the truth is itself one of
-this section's results, and a tuned default would hide it.
-
-\subsection{Why the molybdenum fraction settles near 0.4}
-
-The optimum molybdenum fraction comes out at $\gamma = 0.413$, and an even
-split costs about $0.011$ in reflectance. Two effects compete to put it there.
-Thickening the molybdenum raises the optical contrast at each interface and so
-raises reflectance, while simultaneously adding absorption, which lowers it.
-The optimum marks where the two balance.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.78\textwidth]{fig/01_R_vs_gamma.png}
-\caption{Peak reflectance against molybdenum fraction. The maximum is broad, so
-an error of $0.02$ in $\gamma$ costs very little, which makes this a far gentler
-tolerance than the period itself.}
-\end{figure}
-
-The curve locates the optimum without explaining why it falls below one half.
-That explanation lives in the field. Figure~\ref{fig:sw} plots the standing wave
-for three values of $\gamma$ with the molybdenum layers shaded, and shows the
-stack arranging its own field so that the minima fall inside the absorbing
-layers. Thinning the molybdenum below half the period allows that arrangement
-to improve, since a thinner absorber fits more comfortably within a node.
-
-The numbers make the mechanism concrete. Mean $|E|^2$ inside molybdenum
-relative to silicon falls from $1.28$ at $\gamma = 0.3$, through $0.87$ at
-$0.4$, to $0.60$ at $0.5$, so the field is progressively expelled from the
-absorber as $\gamma$ grows. Total absorption meanwhile falls from $0.312$ to
-$0.270$ and then rises again to $0.274$. Past the optimum there is simply so
-much more absorber present that the improved field geometry stops paying for
-it. The optimum is held away from $\gamma \to 0$ by the opposite constraint,
-since vanishing molybdenum destroys the optical contrast on which the whole
-mirror depends.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.84\textwidth]{fig/01_standing_wave.png}
-\caption{The standing wave in the top six periods at three molybdenum
-fractions, with the molybdenum layers of the $\gamma = 0.4$ stack shaded. The
-mirror works by keeping field out of the shaded regions, and this is where the
-argument for $\gamma < 0.5$ can be seen directly.}
-\label{fig:sw}
-\end{figure}
+A decision is embedded here that has deliberately been left open. The default
+could move to the correctly tuned value, or it could stay at the approximate
+one and be documented as approximate. Keeping it has something to recommend it,
+since the gap between the approximation and the truth is itself one of this
+section's findings, and burying it inside a tuned default would hide a result
+worth knowing.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{fig/01_R_vs_N.png}
-\caption{Saturation with period count. Ninety-nine percent of the limiting
-reflectance is reached at $N = 42$, which is \SI{294}{\nano\metre} of stack
-against molybdenum's \SI{167}{\nano\metre} attenuation length.}
+\caption{How reflectance improves as repeats are added, and where it stops
+improving. Ninety-nine percent of the achievable reflectance has arrived by
+forty-two repeats, which is \SI{294}{\nano\metre} of coating, against
+molybdenum's \SI{167}{\nano\metre} absorption length.}
 \end{figure}
 
-\subsection{The residual in the Bragg condition}
+\subsection{Why only forty percent of each repeat is molybdenum, when an even
+split might seem natural}
 
-The naive condition $\lambda = 2d\cos\theta$ gives \SI{6.787}{\nano\metre}.
-Correcting it for the mean refractive index of the period gives
-\SI{7.007}{\nano\metre}, and the direction of that correction surprises people:
-because $\langle n\rangle < 1$ in this spectral region, the wave travels faster
-inside the stack than in vacuum, so a thicker period is required to accumulate
-the same round-trip phase. The numerically exact value is
-\SI{6.951}{\nano\metre}, so the correction removes most of the discrepancy and
-leaves \SI{56}{\pico\metre}, or \SI{0.8}{\percent}.
+The best-performing proportion puts molybdenum in \SI{41.3}{\percent} of each
+repeat, and splitting the repeat evenly between the two materials costs about
+$0.011$ in reflectance. Two competing effects place the optimum where it is.
+Making the molybdenum layer thicker increases the optical contrast at each
+boundary, which strengthens every one of the eighty reflections. Making it
+thicker also adds absorbing material, which weakens them. The optimum sits at
+the proportion where those two effects balance.
 
-That remainder exists because the mean-index formula treats the period as a
-single uniform medium characterised by one averaged index. A real period
-consists of two materials with very different $\delta$, and the wave encounters
-them in turn rather than encountering their average, with the reflection at
-each interface weighted by where the standing wave deposits its energy.
-Averaging the index discards exactly that information. For scale,
-\SI{56}{\pico\metre} is several times the per-layer thickness control a
-sputtering tool is expected to hold, which places this correction well inside
-the range that matters.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{fig/01_R_vs_gamma.png}
+\caption{Peak reflectance against the fraction of each repeat occupied by
+molybdenum. The maximum is broad and flat, so an error of two percentage points
+in this proportion costs almost nothing, which makes it a far gentler
+manufacturing tolerance than the repeat distance itself.}
+\end{figure}
+
+The curve locates the optimum without explaining why it falls below one half,
+and the explanation lives in the light field rather than in the curve. When
+waves reflect back and forth inside a layered structure they set up a standing
+wave, meaning a fixed pattern of bright and dark bands at depths that do not
+move. Figure~\ref{fig:sw} plots that pattern for three molybdenum proportions,
+with the molybdenum layers shaded, and it shows the stack arranging its own
+standing wave so that the dark bands fall inside the absorbing molybdenum.
+Thinning the molybdenum below half the repeat lets that arrangement improve,
+because a thinner absorber fits more comfortably inside a dark band.
+
+The numbers make the mechanism concrete. The average intensity inside the
+molybdenum, relative to the average inside the silicon, falls from $1.28$ when
+molybdenum occupies thirty percent of the repeat, through $0.87$ at forty
+percent, to $0.60$ at fifty percent, so light is progressively expelled from the
+absorber as the molybdenum thickens. Total absorption meanwhile falls from
+$0.312$ to $0.270$ and then climbs back to $0.274$. Beyond the optimum there is
+simply so much more absorbing material present that the improved placement of
+the light stops compensating for it. At the other extreme the optimum is held
+away from zero by the opposite constraint, since vanishing molybdenum destroys
+the optical contrast on which the whole mirror depends.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{fig/01_standing_wave.png}
+\caption{The standing wave in the top six repeats of the stack at three
+molybdenum proportions, with the molybdenum layers of the forty-percent stack
+shaded grey. The mirror works by keeping light intensity out of the shaded
+regions, and comparing where each curve places its bright bands relative to the
+shading is the real argument for choosing a proportion below one half.}
+\label{fig:sw}
+\end{figure}
+
+\subsection{Why the textbook correction to the repeat distance is still
+56~pm wrong}
+
+The elementary condition for waves to add in step, $\lambda = 2d\cos\theta$,
+gives a repeat distance of \SI{6.787}{\nano\metre}. Correcting it for the
+average refractive index of the material gives \SI{7.007}{\nano\metre}, and the
+direction of that correction tends to surprise people on first encounter.
+Because the average refractive index is slightly \emph{less} than one in this
+part of the spectrum, light travels marginally faster inside the stack than in
+vacuum, so a slightly thicker repeat is needed to accumulate the same delay.
+The numerically exact answer is \SI{6.951}{\nano\metre}, so the correction
+removes most of the discrepancy and leaves \SI{56}{\pico\metre}, or
+\SI{0.8}{\percent}, unexplained.
+
+That remainder exists because the corrected formula still treats each repeat as
+a single uniform medium described by one averaged index. A real repeat consists
+of two materials with very different optical properties, and the light
+encounters them one after another rather than encountering their average, with
+the reflection at each boundary weighted by how much of the standing wave's
+energy happens to sit there. Averaging the index discards exactly that
+information. For scale, \SI{56}{\pico\metre} is several times the per-layer
+thickness control a sputtering tool is expected to maintain, so this correction
+lands well inside the range that matters in practice.
 
 
-\section{The cost of imperfect deposition}
+\section{Deposition errors: how they are correlated matters more than how large
+they are}
 \label{sec:errors}
 
-Having established what a perfect stack achieves, the natural question is what
-departures from it cost. Five classes of error were examined, and they
-separate into two quite different kinds of failure.
+Having established what a perfect stack achieves, the natural next question is
+what the various imperfections of a real coating machine cost. Five classes of
+error were examined, and they divide into two quite different kinds of failure
+calling for quite different responses.
 
-\subsection{The tolerance, before any simulation}
+\subsection{A tolerance of 153~pm per layer, obtained before any
+simulation}
 
-A thickness error $\delta z$ in one layer mistimes the round trip by
+An error $\delta z$ in one layer's thickness mistimes that layer's contribution
+by an amount
 \begin{equation}
   \Delta\phi = \frac{4\pi\cos\theta}{\lambda}\,\delta z,
 \end{equation}
-which at \ang{6} amounts to \SI{0.926}{\radian} per nanometre. When the
-per-layer errors are independent their phase errors execute a random walk, and
-the summed amplitude is suppressed by
-$\exp(-\langle\Delta\phi^2\rangle/2)$. Setting that equal to a one percent
-amplitude loss gives a tolerance of \SI{153}{\pico\metre} r.m.s.\ per layer.
-Tens of picometres is where the specification genuinely sits, and the figure
-follows from a single line of algebra, which makes it a useful check on
-everything that follows.
+which at \ang{6} works out to \SI{0.926}{\radian} of mistiming for every
+nanometre of thickness error. When the errors in different layers are
+independent of one another, their mistimings accumulate in the manner of a
+random walk, so the eighty contributions add up to slightly less than they
+should, by a factor of $\exp(-\langle\Delta\phi^2\rangle/2)$. Setting that
+factor equal to a one percent loss of amplitude gives a tolerance of
+\SI{153}{\pico\metre} of root-mean-square thickness error per layer. Tens of
+picometres is genuinely where the specification sits, and it is worth noting
+that this figure comes out of a single line of algebra, which makes it a useful
+independent check on everything the simulations report afterwards.
 
-\subsection{Two kinds of failure}
+\subsection{Some errors destroy the mirror and others merely mistune it}
 
 \begin{table}[htbp]
 \centering\small\sffamily
 \begin{tabular}{@{}llS[table-format=-1.4]S[table-format=+3.0]l@{}}
 \toprule
-\textbf{Error class} & \textbf{Magnitude} & {$\Delta \Rpk$} & {$\Delta\lambda$ / pm} & \textbf{Character}\\
+\textbf{Error class} & \textbf{Magnitude} & {$\Delta \Rpk$} & {$\Delta\lambda$ / pm} & \textbf{What it does}\\
 \midrule
-Random, white      & $\sigma = \SI{100}{\pico\metre}$ & -0.0117 & +61  & destroys reflectance\\
-Correlated, $L=5$  & $\sigma = \SI{100}{\pico\metre}$ & -0.0768 & -191 & destroys reflectance\\
-Drift, bottom to top & \SI{2.0}{\percent}            & -0.0052 & +160 & mixed\\
-Uniform scale      & \SI{1.0}{\percent}               & -0.0008 & +126 & de-tunes only\\
+Random, independent  & $\sigma = \SI{100}{\pico\metre}$ & -0.0117 & +61  & destroys reflectance\\
+Correlated over 5 layers & $\sigma = \SI{100}{\pico\metre}$ & -0.0768 & -191 & destroys it badly\\
+Gradual drift, bottom to top & \SI{2.0}{\percent} & -0.0052 & +160 & a mixture of both\\
+Uniform scaling of all layers & \SI{1.0}{\percent} & -0.0008 & +126 & mistunes only\\
 \bottomrule
 \end{tabular}
-\caption{Sensitivity by error class. The final column records the character of
-the failure, which governs the appropriate process response.}
+\caption{Sensitivity to each class of thickness error. The final column records
+the character of the resulting failure, which is what determines the right
+response at the deposition tool.}
 \end{table}
 
-A uniform scale error leaves reflectance almost untouched while moving the
-centre wavelength a long way. The stack remains an excellent mirror and is
-simply tuned to the wrong colour, which makes this a recipe fault that a recipe
-change corrects. Random and correlated errors destroy reflectance outright, and
-nothing recovers it afterwards. Separating these two behaviours is the main
-purpose of this section, since they call for entirely different responses on the
-tool.
+A uniform scaling error, in which every layer comes out one percent too thick,
+leaves reflectance almost untouched while shifting the peak wavelength a long
+way. The stack remains an excellent mirror and is merely tuned to the wrong
+wavelength, which makes this a recipe fault that a recipe change corrects.
+Random and correlated errors, by contrast, destroy reflectance outright, and
+nothing recovers it afterwards. Telling these two behaviours apart is the main
+purpose of this section, since an engineer facing the first should adjust the
+recipe while one facing the second has to improve the tool.
 
-\subsection{Correlation matters more than magnitude}
+\subsection{Errors lasting about ten layers do six times the damage of random
+errors the same size}
 
-At a matched r.m.s.\ of \SI{50}{\pico\metre} per layer, white noise costs
-$0.0008$ in median reflectance. Correlated noise with a correlation length of
-ten layers costs $0.0049$, a penalty of $6.4\times$ at the median and
-$8.3\times$ at the fifth percentile, where yield is decided. The tool and the
-error magnitude are identical in the two cases, and the resulting mirrors are
-not. White errors partially cancel between neighbouring layers, while
-correlated errors accumulate coherently.
+At a matched root-mean-square error of \SI{50}{\pico\metre} per layer,
+independent random errors cost $0.0008$ in median reflectance. Errors
+persisting over about ten consecutive layers cost $0.0049$, a penalty of
+$6.4\times$ at the median and $8.3\times$ at the fifth percentile, which is the
+part of the distribution determining yield. The tool and the error magnitude
+are identical in the two cases and the resulting mirrors are not. Independent
+errors partially cancel between neighbouring layers, whereas correlated errors
+all push the same way and accumulate.
 
-\begin{keyresult}{The penalty reaches a maximum and then declines}
-Lengthening the correlation further reduces the damage: the median loss falls
-from $0.0049$ at $L = 10$ to $0.0042$ at $L = 20$ and $0.0034$ at $L = 40$.
-This behaviour has a mechanism rather than being noise in the Monte Carlo. As
-the correlation length approaches the depth of the stack, the error ceases to
-be a random walk and becomes a uniform scale error, which the table above shows
-to be a de-tuning. The centre-wavelength spread confirms the transition,
-growing steadily from \SI{27}{\pico\metre} for white noise to
-\SI{152}{\pico\metre} at $L = 40$ while reflectance recovers.
+\begin{keyresult}{The damage peaks at an intermediate duration and then
+declines again}
+Lengthening the correlation still further actually reduces the harm: the median
+loss falls from $0.0049$ at ten layers to $0.0042$ at twenty and $0.0034$ at
+forty. This is a real effect with a mechanism behind it rather than scatter in
+the simulation. As the correlation length approaches the full depth of the
+stack, the error stops behaving like a random walk and starts behaving like the
+uniform scaling error in the table above, which that table shows to be a mere
+mistuning. The shift in peak wavelength confirms the transition directly,
+growing steadily from \SI{27}{\pico\metre} for independent errors to
+\SI{152}{\pico\metre} at forty layers while the reflectance recovers.
 
-The dangerous regime is therefore rate wander lasting a few to a few tens of
-layers, rapid enough to escape being a calibration offset and slow enough to
-avoid averaging away. The process specification belongs on the mid-frequency
-band of the rate signal, rather than on its instantaneous scatter or its
-long-term drift.
+The dangerous regime is therefore wander in the deposition rate lasting a few
+to a few tens of layers, which is rapid enough to escape being a calibration
+offset that could be dialled out and slow enough to avoid averaging itself
+away. The practical consequence is that the specification belongs on the
+medium-term stability of the rate signal rather than on its instantaneous noise
+or its long-term drift.
 \end{keyresult}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{fig/02_correlated_vs_white.png}
-\caption{Median peak reflectance against correlation length, with the
-fifth-to-ninety-fifth percentile band shaded and the white-noise median shown
-for comparison. Both describe the same \SI{50}{\pico\metre} r.m.s.\ error, and
-only its correlation differs.}
+\caption{Median peak reflectance against how long an error persists, with the
+fifth-to-ninety-fifth percentile band shaded and the independent-error median
+drawn as a dashed line for comparison. Both describe the same
+\SI{50}{\pico\metre} error and differ only in how long it lasts.}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{fig/02_yield_distribution.png}
-\caption{Yield is decided in the tail. The two distributions have modestly
-different means and fifth percentiles differing by a factor of eight.}
+\caption{Yield is decided in the tail of the distribution rather than at its
+centre. These two sets of three hundred simulated mirrors have modestly
+different averages and fifth percentiles differing by a factor of eight.}
 \end{figure}
 
-\subsection{How well the hand calculation holds}
+\subsection{How closely the hand calculation matches the simulation}
 
-Comparing the analytic budget against Monte Carlo for $\sigma$ between
+Comparing the analytic tolerance against simulation for errors between
 \SI{10}{} and \SI{80}{\pico\metre}, the predicted loss runs consistently about
 one and a half times the simulated loss. Agreement within a factor of two is
-what an estimate of this kind is worth, and the discrepancy has an identifiable
-cause. The analytic form weights every layer equally, whereas the real stack is
-field-weighted: an error near the surface, where $|E|^2$ is large, matters far
-more than the same error near the substrate, where the field has decayed. The
-suppression exponential carries no information about that weighting.
+about what an estimate of this kind is worth, and the direction of the
+discrepancy has an identifiable cause worth a sentence. The analytic
+calculation weights every layer equally, whereas the real stack weights them by
+how much light reaches them. An error near the surface, where intensity is
+high, matters considerably more than the same error near the substrate, where
+the light has already decayed, and the simple exponential formula knows nothing
+about that weighting.
 
-\subsection{Across the blank}
+\subsection{A gradient across the blank mistunes one side relative to the other}
 
-A lateral deposition-rate gradient of $10^{-5}$ per millimetre across a
-\SI{152}{\milli\metre} blank produces a centre-wavelength variation of roughly
-\SI{200}{\pico\metre} from edge to edge, which is about a third of the
-bandwidth. Peak reflectance remains untouched everywhere on the blank, and
-uniformity is what fails. This is the uniformity specification seen from the
-process side, and it matters because the field must match every other mirror in
-the train simultaneously.
+A gradual variation in deposition rate of one part in a hundred thousand per
+millimetre, applied across a \SI{152}{\milli\metre} blank, produces a
+centre-wavelength variation of roughly \SI{200}{\pico\metre} from one edge to
+the other, which is about a third of the mirror's bandwidth. Peak reflectance
+remains untouched at every point on the blank, and what fails instead is
+uniformity. This is the uniformity specification seen from the process side, and
+it matters because the whole printed field has to match every other mirror in
+the machine simultaneously.
 
 
-\section{Interfaces: three models that disagree}
+\section{A blurred interface can be modelled three ways, and the three disagree
+by more than the entire thickness-error budget}
 \label{sec:interfaces}
 
-Roughness, graded interdiffusion and an explicit silicide interlayer all widen
-the interface by the same nominal amount, and they then predict different
-mirrors.
+No real boundary between molybdenum and silicon is perfectly abrupt. The two
+materials inter-diffuse chemically, forming a thin layer of molybdenum
+silicide, and the boundary is also physically rough. Both effects are
+conventionally described by a single number called the interface width, and
+there are three established ways of turning that number into a prediction. They
+give three different answers.
 
 \begin{table}[htbp]
 \centering\small\sffamily
 \begin{tabular}{@{}S[table-format=1.1]S[table-format=1.4]S[table-format=1.4]S[table-format=1.4]S[table-format=1.4]@{}}
 \toprule
-{\textbf{Width / nm}} & {\textbf{N\'evot--Croce}} & {\textbf{Debye--Waller}} & {\textbf{MoSi$_2$ layer}} & {\textbf{Gap}}\\
+{\textbf{Width / nm}} & {\textbf{N\'evot--Croce}} & {\textbf{Debye--Waller}} & {\textbf{MoSi$_2$ layer}} & {\textbf{Spread}}\\
 \midrule
 0.2 & 0.7256 & 0.7255 & 0.7262 & 0.0007\\
 0.6 & 0.6857 & 0.6850 & 0.7106 & 0.0250\\
@@ -573,222 +784,293 @@ mirrors.
 1.2 & 0.5135 & 0.5117 & 0.6625 & 0.1490\\
 \bottomrule
 \end{tabular}
-\caption{Peak reflectance under three descriptions of interface imperfection at
-matched width. Agreement near zero width reflects only that every model agrees
-there.}
+\caption{Peak reflectance under three descriptions of interface imperfection,
+all given the same nominal width. They agree near zero width only because every
+model agrees that a perfect interface is perfect.}
 \end{table}
 
-At one nanometre of width the roughness models and the explicit silicide differ
-by $0.09$ in peak reflectance, which exceeds the entire thickness-error budget
-of Section~\ref{sec:errors}. Choosing the wrong description is a larger error
-than anything the deposition tool is likely to commit.
+At one nanometre of width the two roughness descriptions and the explicit
+silicide layer differ by $0.09$ in peak reflectance, which is larger than the
+entire thickness-error budget of Section~\ref{sec:errors}. Choosing the wrong
+description is a bigger mistake than anything the deposition tool is likely to
+commit, which makes this considerably more than a modelling nicety.
 
-They disagree because they describe different physics. N\'evot--Croce
-represents genuine lateral height variation, and the light it removes is
-scattered out of the specular beam, where it becomes the flare that limits
-imaging contrast. Debye--Waller represents a graded index carrying no lateral
-structure. An explicit MoSi$_2$ layer is a real chemical phase with its own
-$\delta$ and $\beta$, and the light it removes is absorbed. Only the silicide
-description conserves energy, which the balance of Section~\ref{sec:trust}
-confirms directly: the silicide stack closes to $1.000000$ while the roughness
-models run a deficit. Attwood makes the same observation independently, noting
-that roughness and uniform interdiffusion both reduce reflectivity while only
-roughness generates non-specular scattering.
+They disagree because they describe genuinely different physics. The
+N\'evot--Croce description represents true geometric roughness, meaning the
+boundary wanders up and down across the plane, and the light it removes is
+scattered into other directions, where it becomes the stray light degrading
+image contrast. The Debye--Waller description represents a boundary whose
+composition changes gradually with depth while remaining perfectly flat. An
+explicit molybdenum silicide layer represents a real chemical compound with its
+own optical properties, and the light it removes is absorbed rather than
+scattered. Only the silicide description conserves energy, which the test of
+Section~\ref{sec:trust} confirms directly, since the silicide stack closes its
+energy books to six decimal places while both roughness descriptions run a
+deficit. Attwood makes the same observation independently, noting that
+roughness and uniform inter-diffusion both reduce reflectivity while only
+roughness scatters light out of the beam.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{fig/03_interface_models.png}
-\caption{Three models of interface imperfection against width. They agree near
-zero and separate sharply beyond \SI{0.6}{\nano\metre}, with the silicide model
-falling much more slowly than the two roughness models.}
+\caption{Three descriptions of interface imperfection compared at matched
+width. They separate sharply beyond \SI{0.6}{\nano\metre}, with the silicide
+description predicting a much gentler loss than either roughness description.}
 \end{figure}
 
-\subsection{Placement matters as much as quantity}
+\subsection{Where the silicide sits matters as much as how much of it there is}
 
-Modelling the reported asymmetry between the two interface types produces a
-result worth keeping. A stack carrying \SI{0.5}{\nano\metre} on one interface
-and \SI{1.0}{\nano\metre} on the other reaches $0.6962$ or $0.7035$ depending
-on which way round the asymmetry runs, while a symmetric stack carrying
-\SI{0.75}{\nano\metre} on both, and therefore exactly the same total silicide,
-reaches $0.7018$. The three differ because the standing wave varies across the
-period, so an identical material budget placed differently yields a different
-mirror. The values of \SI{0.5}{} and \SI{1.0}{\nano\metre} used here are the
-commonly quoted ones and remain to be sourced from Windt~\cite{windt1992} and
-Rosen~\cite{rosen1993}, both now available.
+The two interfaces in each repeat are not equivalent, because depositing
+molybdenum onto silicon is chemically different from depositing silicon onto
+molybdenum, and the literature consistently reports the second as the wider of
+the two. Modelling that asymmetry produces a result worth keeping. A stack
+carrying \SI{0.5}{\nano\metre} of silicide on one interface and
+\SI{1.0}{\nano\metre} on the other reaches either $0.6962$ or $0.7035$
+depending which way round the asymmetry runs, while a symmetric stack carrying
+\SI{0.75}{\nano\metre} on both interfaces, and therefore exactly the same total
+quantity of silicide, reaches $0.7018$. All three differ, because the standing
+wave varies across each repeat, so an identical amount of unwanted material
+placed at a different depth produces a measurably different mirror. The
+particular widths of \SI{0.5}{} and \SI{1.0}{\nano\metre} used here are the
+commonly quoted ones and still need sourcing from Windt~\cite{windt1992} and
+Rosen~\cite{rosen1993}, both of which are now available.
 
-\subsection{The barrier trade}
+\subsection{A diffusion barrier is worth having, and is not worth making thick
+enough to work completely}
 
-A B$_4$C diffusion barrier purchases interface sharpness at the cost of
-absorption, which implies an optimum thickness somewhere short of complete
-blocking. There is one, and it arrives earlier than intuition suggests. With no
-barrier the stack reaches $0.700$; the optimum sits at \SI{0.30}{\nano\metre}
-per interface and reaches $0.713$; and a barrier thick enough to block
-interdiffusion entirely, at \SI{0.6}{\nano\metre}, returns $0.701$, which
-matches having no barrier at all. Beyond the optimum the absorption is being
-paid for sharpness that has already been bought.
+A thin barrier of boron carbide placed at each interface suppresses chemical
+inter-diffusion, buying a sharper boundary at the cost of introducing yet more
+absorbing material. That trade implies an optimum thickness somewhere short of
+complete suppression, and there is one, arriving earlier than intuition
+suggests. With no barrier at all the stack reaches $0.700$. The optimum sits at
+\SI{0.30}{\nano\metre} per interface and reaches $0.713$. A barrier thick
+enough to suppress inter-diffusion entirely, taken here as
+\SI{0.6}{\nano\metre}, returns $0.701$, which is indistinguishable from having
+no barrier whatsoever. Everything beyond the optimum pays in absorption for
+sharpness that has already been obtained.
 
-The construction needs a word of warning, because the obvious one fails
-silently. Inserting B$_4$C leaves every interface as either Mo/B$_4$C or
-B$_4$C/Si, so a helper that converts Mo/Si pairs into silicide finds no pairs
-and does nothing, making the barrier appear perfect at any thickness. Residual
-mixing is modelled here as roughness instead, with
-$\sigma(t) = \sigma_0(1 - t/t_{\mathrm{block}})$ for
-$\sigma_0 = \SI{0.5}{\nano\metre}$ and
-$t_{\mathrm{block}} = \SI{0.6}{\nano\metre}$. Both of those parameters are
-assumed rather than measured. The existence of an interior optimum survives any
-reasonable choice of them, while its position does not.
+The way this was modelled deserves a warning, because the obvious construction
+fails silently and would have gone unnoticed. Inserting boron carbide leaves
+every boundary as either molybdenum-to-carbide or carbide-to-silicon, so a
+routine converting molybdenum-silicon boundaries into silicide finds no such
+boundaries and does nothing at all, which makes the barrier appear perfectly
+effective at any thickness including zero. Residual mixing is therefore
+modelled here as roughness diminishing linearly as the barrier thickens. Both
+parameters of that model, the thickness at which suppression becomes complete
+and the interface width in the absence of any barrier, are assumed rather than
+measured. The existence of an interior optimum survives any reasonable choice of
+them, while its precise position does not.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{fig/03_barrier_tradeoff.png}
-\caption{Peak reflectance against barrier thickness. Everything to the right of
-the marked blocking thickness purchases nothing and costs absorption.}
+\caption{Peak reflectance against barrier thickness, showing a clear interior
+optimum. Everything to the right of the marked suppression thickness buys
+nothing further and costs absorption.}
 \end{figure}
 
 
-\section{From substrate defect to mirror surface}
+\section{A bump on the substrate climbs 280~nm of coating, and
+whether it survives depends on an exponent nobody has measured}
 \label{sec:growth}
 
-A bump on the substrate does not copy itself upward unchanged. Each deposited
-layer both replicates what lies beneath it and relaxes, so the surface
-profile evolves as the stack grows. The growth model attenuates each
-spatial-frequency component by $\exp(-\nu k^m\tau)$ per increment of
-deposition, and everything in this section turns on the exponent $m$.
+A bump or a pit on the substrate does not simply copy itself upward unchanged
+as the coating grows. Each deposited layer partly reproduces the shape of the
+surface beneath it and partly smooths that shape out, because arriving atoms
+have some freedom to move before they settle and they tend to fill in hollows.
+The surface profile therefore evolves as the stack is built, and narrow
+features are smoothed away far more effectively than broad ones.
 
-\subsection{An exponent that had been asserted}
+This is usually described in terms of spatial frequency, which simply means
+sorting the surface shape by how rapidly it varies from side to side. A broad,
+gentle bump is low spatial frequency; a narrow, sharp one is high. The growth
+model attenuates each spatial-frequency component by a factor
+$\exp(-\nu k^m\tau)$ for each increment $\tau$ of deposited material, where $k$
+measures spatial frequency and the exponent $m$ decides how brutally the narrow
+features are suppressed relative to the broad ones. Everything in this section
+turns on that exponent.
 
-That exponent proved to be the least examined number in the project. The code
-used $m = 4$, corresponding to Mullins surface diffusion, justified within its
-own documentation by an appeal to adatom mobility and supported by no citation.
-Stearns~\cite{stearns1992}, the single paper the module names, relaxes the
-surface with an isotropic diffusion term,
-$\partial f/\partial t = \nu\nabla^2 f + \eta$, and derives both a
-per-interface replication factor $1/(1 + 4\pi^2\nu t s^2)$ and a
-continuous-film limit $\exp(-4\pi^2\nu t s^2)$. Both carry $s^2$, and since
-$k = 2\pi s$ in the convention used here, his law reads exactly
-$\exp(-\nu k^2\tau)$. The default is now $m = 2$, with $m = 4$ retained and
-documented as the alternative.
+\subsection{The exponent had been asserted rather than sourced, and it was
+wrong}
 
-Two conventions deserve recording alongside it. Stearns quotes the
-half-amplitude thickness where this project uses $1/e$, so the two differ by
-$\ln 2$; and his per-interface form is a Lorentzian, which describes a
+The exponent proved to be the least examined number in the entire project. The
+code used $m = 4$, corresponding to smoothing by surface diffusion of arriving
+atoms, justified in the code's own documentation by an appeal to atom mobility
+and supported by no citation whatsoever. Stearns~\cite{stearns1992}, the single
+paper that documentation names, relaxes the growing surface using an ordinary
+diffusion term and derives both a per-interface replication factor and a
+continuous-film limit, and both of his expressions carry the square of spatial
+frequency rather than its fourth power. Converting between his notation and
+ours, his law reads exactly $\exp(-\nu k^2\tau)$, which is to say $m = 2$. The
+default has been changed accordingly, with $m = 4$ retained and documented as
+the alternative.
+
+Two further details were recorded alongside. Stearns quotes the thickness at
+which a feature is halved where this project quotes the thickness at which it
+falls to $1/e$, so the two conventions differ by a factor of $\ln 2$ that would
+otherwise propagate silently through every result. His per-interface expression
+is also a Lorentzian rather than an exponential, which describes a subtly
 different model from applying the exponential layer by layer and may be worth
-pursuing.
+investigating.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{fig/04_replication_factor.png}
-\caption{The replication-factor curve: which substrate features survive to the
-mirror surface. The shaded band marks the critical defect widths reported in
-the mask-blank literature, and its position relative to the knee is the
-substance of this section.}
+\caption{What fraction of a substrate feature survives to the top of the
+coating, as a function of how broad that feature is. The shaded band marks the
+range of defect widths the mask-blank literature treats as critical, and the
+position of that band relative to the curve's knee is the substance of this
+section.}
 \end{figure}
 
-\subsection{The polishing specification, and how far it can be trusted}
+\subsection{The polishing specification that follows, and how far it can be
+trusted}
 
-The curve converts a substrate-inspection specification into a surface
-amplitude. At $m = 2$ with a smoothing length of \SI{7}{\nano\metre}, ten
-percent of a feature survives at a lateral period of \SI{29}{\nano\metre}, the
-$1/e$ knee falls at \SI{44}{\nano\metre}, and ninety percent survives by
-\SI{136}{\nano\metre}. The knee is where the polishing specification belongs,
-since polishing finer than that purchases protection the growth process already
-supplies. An analytic cross-check reproduces the knee exactly for both
-exponents, at $(\tau_{\mathrm{total}}/\tau_{\mathrm{bilayer}})^{1/m}$ times the
-smoothing length, giving $2.51\times$ at $m = 4$ and $6.32\times$ at $m = 2$.
+The curve above converts a substrate inspection specification into a surface
+amplitude, which is exactly what a process engineer needs in order to decide how
+finely the substrate must be polished. Using Stearns' exponent and a smoothing
+length of \SI{7}{\nano\metre}, ten percent of a feature survives at a width of
+\SI{29}{\nano\metre}, the characteristic knee of the curve falls at
+\SI{44}{\nano\metre}, and ninety percent survives by \SI{136}{\nano\metre}. The
+knee is where the polishing specification belongs, because polishing finer than
+that is paying to remove features the coating process would have buried anyway.
+An independent hand calculation reproduces the knee exactly for either
+exponent, which at least confirms the implementation.
 
-\begin{keyresult}{A conclusion that reversed, and is now reported as a bound}
-An earlier draft of this report stated plainly that through-stack smoothing
-offers no protection across the \SIrange{10}{100}{\nano\metre} critical band.
-That statement was an artefact of the unsourced exponent.
+\begin{keyresult}{A conclusion that reversed itself, and is now reported as a
+bound}
+An earlier draft of this report stated plainly that smoothing during growth
+offers no protection at all across the critical range of defect widths, which
+runs from \SIrange{10}{100}{\nano\metre}. That statement turned out to be an
+artefact of the unsourced exponent rather than a physical result.
 
-At $m = 4$ the knee falls at \SI{18}{\nano\metre}, below the critical band, and
-defects arrive at the surface essentially intact, with a
-\SI{50}{\nano\metre} feature retaining \SI{98.5}{\percent} of its amplitude. At
-$m = 2$ the knee falls at \SI{44}{\nano\metre}, inside the band, and the same
-feature arrives at \SI{46}{\percent}. Smoothing is therefore either irrelevant
-or decisive according to an exponent that nobody has pinned down for sputtered
-Mo/Si, and the defensible position is a bound across both. This is why
-Section~\ref{sec:next} ranks the missing measurement first.
+With $m = 4$ the knee falls at \SI{18}{\nano\metre}, comfortably below the
+critical range, so defects arrive at the surface essentially intact and a
+\SI{50}{\nano\metre} feature retains \SI{98.5}{\percent} of its height. With
+$m = 2$ the knee falls at \SI{44}{\nano\metre}, inside that range, and the same
+feature arrives at \SI{46}{\percent}. Smoothing during growth is therefore
+either almost irrelevant or decisively helpful, depending entirely on an
+exponent nobody appears to have measured for sputtered Mo/Si, and the only
+defensible position is to report a bound spanning both possibilities. This is
+why Section~\ref{sec:next} ranks the missing measurement first.
 \end{keyresult}
 
-\subsection{Shape, and a measurement trap}
+\subsection{Shape matters, in the opposite direction to the obvious guess}
 
-Shape does matter, in a direction opposite to the obvious guess. Sweeping
-Gaussian bumps, spherical particle caps and flat-bottomed scratches from
-\SI{5}{} to \SI{100}{\nano\metre} wide, the centre height surviving to the
-surface runs from $0.21$ to $0.97$, so width matters continuously. At
-\SI{50}{\nano\metre} the flat trench retains more of its centre depth, $0.99$,
-than the Gaussian does at $0.91$. Sharp edges are smoothed hard while a wide
-flat bottom is low-frequency content and survives, and the depth rather than
-the edge is what sets the phase error that eventually prints. The spherical
-particle is the most vulnerable at every width, possessing neither a flat
-bottom nor a Gaussian's concentrated low-frequency content.
+Sweeping Gaussian bumps, rounded particle caps and flat-bottomed scratches
+across widths from \SI{5}{} to \SI{100}{\nano\metre}, the fraction of the
+centre height surviving to the surface runs from $0.21$ to $0.97$, so width
+matters continuously rather than switching on at some threshold. More
+interestingly, at \SI{50}{\nano\metre} the flat-bottomed scratch retains more of
+its central depth, $0.99$, than the Gaussian bump does at $0.91$. Sharp
+\emph{edges} are smoothed away aggressively, while a broad flat \emph{bottom} is
+low spatial frequency and survives nearly untouched, and it is the depth rather
+than the edge that determines the optical delay which eventually prints. The
+rounded particle is the most vulnerable of the three at every width, having
+neither a flat bottom nor the concentrated low-frequency content of a Gaussian.
 
-One trap deserves flagging, since it makes two of these results appear to
-contradict each other. Full width at half maximum is not the same quantity as
-lateral period. A Gaussian of width $w$ places its spectral weight at lower $k$
-than a sinusoid of period $w$, so a \SI{50}{\nano\metre} Gaussian retains
-ninety percent of its centre height while the replication curve reads
-forty-six percent at \SI{50}{\nano\metre}. Both figures are correct and they
-measure different things. The curve belongs in a specification and the centre
-height belongs in the analysis of a particular defect.
+One trap deserves flagging here, because it makes two of our own results look as
+though they contradict each other. A defect's full width at half maximum is not
+the same quantity as a spatial period. A Gaussian of width $w$ places its
+content at lower spatial frequency than a sinusoid of period $w$ does, so a
+\SI{50}{\nano\metre} Gaussian retains ninety percent of its centre height while
+the replication curve read at \SI{50}{\nano\metre} says forty-six percent. Both
+figures are correct and they describe different things. The curve is what
+belongs in a specification, and the centre height is what belongs in the
+analysis of one particular defect.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig/04_defect_shapes.png}
-\caption{Three defect shapes at matched height and width, before and after
-growth through forty bilayers. The Gibbs overshoot visible under the sharper
-$m = 4$ filter is absent here, since the gentler $k^2$ filter rounds the
-trench's edges without ringing; that artefact belonged to the filter rather
-than to the shape.}
+\caption{Three defect shapes of matched height and width, shown on the
+substrate and again after growth through forty repeats. The slight overshoot at
+the trench edges that appeared under the harsher $m = 4$ smoothing is absent
+here, because the gentler law rounds the edges without ringing, so that
+artefact belonged to the mathematics of the filter rather than to the physics of
+the defect.}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\textwidth]{fig/04_smoothing_sensitivity.png}
-\caption{Both uncalibrated choices together. Solid curves use Stearns'
-$m = 2$ and dashed curves use Mullins' $m = 4$, with colour denoting the
-smoothing length. This spread is the reason the conclusions of this section are
-given as bounds.}
+\caption{Both uncalibrated choices shown together. Solid curves use Stearns'
+exponent and dashed curves use the surface-diffusion exponent, with colour
+denoting the assumed smoothing length. The spread across this family of curves
+is the reason the conclusions of this section are stated as bounds.}
 \end{figure}
 
-Two parameters therefore compound. The smoothing length is uncalibrated and the
-knee scales linearly with it, giving \SI{22}{}, \SI{44}{} or
-\SI{89}{\nano\metre} for \SI{3.5}{}, \SI{7}{} or \SI{14}{\nano\metre} at
-$m = 2$, and the exponent multiplies that by a further factor of two and a
-half. Stearns fixes the form of the law while sweeping $\nu$ as a free
-parameter rather than fitting it to Mo/Si, so the magnitude remains open. One
-external figure is now available for comparison: Windt~\cite{windt1994}
-specifies r.m.s.\ substrate roughness below \SI{1}{\angstrom} over spatial
-wavelengths from \SI{10}{\nano\metre} to \SI{1}{\micro\metre}, a band inside
-which the knee falls on either choice of exponent.
+Two separate uncalibrated quantities therefore compound. The smoothing length
+has never been measured for this material system, and the knee scales directly
+with it, giving \SI{22}{}, \SI{44}{} or \SI{89}{\nano\metre} for assumed
+smoothing lengths of \SI{3.5}{}, \SI{7}{} or \SI{14}{\nano\metre}, while the
+exponent multiplies that spread by a further factor of two and a half. Stearns
+fixes the form of the law while treating its magnitude as a free parameter he
+varies to illustrate behaviour, so the magnitude remains genuinely open. One
+external figure is now available for comparison, since Windt~\cite{windt1994}
+specifies that substrate roughness must stay below one \aa ngstr\"om across
+spatial wavelengths from \SI{10}{\nano\metre} to \SI{1}{\micro\metre}, a band
+inside which our knee falls on either choice of exponent.
+
+\subsection{How much industry has improved, and what its defect counts actually
+mean}
+
+Figure~\ref{fig:trend} places the preceding discussion in commercial context and
+introduces a convention that is easy to misread. Blank defect counts are quoted
+in terms of spherical equivalent volume diameter, abbreviated SEVD, which is the
+diameter of the sphere that would have the same volume as the defect. A defect
+described as \SI{20}{\nano\metre} SEVD is therefore not \SI{20}{\nano\metre}
+tall, and since the printability map of Section~\ref{sec:print} is plotted
+against height and width directly, the conversion between the two has to be
+settled before any comparison between our results and an industrial
+specification can be made at all. The figure also shows how steeply the
+achievable defect count has fallen, dropping from a few hundred to a handful
+over roughly four years, while the size threshold being counted tightened at
+the same time.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{fig-lit/wang-fig2-3-defect-trend.jpg}
+\caption{Measured reduction in extreme ultraviolet blank defect counts over
+time, at successively tighter size thresholds quoted in spherical equivalent
+volume diameter. Reproduced for classroom use from Wang~\cite{wang2017},
+Fig.~2.3, which credits HOYA via the 2016 EUVL Symposium.}
+\label{fig:trend}
+\end{figure}
 
 
-\section{Whether a defect prints}
+\section{A one-nanometre bump is nearly invisible at best focus and ruinous a
+hundred nanometres away}
 \label{sec:print}
 
-A defect reaching the surface still has to survive the imaging system before it
-costs anything at the wafer, and the imaging system is a low-pass filter.
+A defect reaching the top surface still has to survive the imaging system
+before it costs anything at the wafer, because that system acts as a blur
+filter and discards fine detail. This section works out which defects survive
+it.
 
-\subsection{One line of algebra}
+\subsection{One line of algebra explains the whole problem}
 
-A displacement $h$ of the top surface adds a round-trip phase of
+Raising the top surface by a height $h$ forces the light to travel an extra
+distance down and back again, delaying that part of the reflected wave by
 \begin{equation}
-  \Delta\phi = \frac{4\pi h\cos\theta}{\lambda},
+  \Delta\phi = \frac{4\pi h\cos\theta}{\lambda}.
 \end{equation}
-which at \ang{6} amounts to \ang{53} for a single nanometre of bump, with a
-full $\pi$ requiring only \SI{3.39}{\nano\metre}. The simulation reproduces the
-analytic value exactly, at \ang{53.0} against \ang{53.0}. This is the compact
-answer to why a nanometre of substrate relief constitutes an industrial
-problem.
+At \ang{6} this amounts to \ang{53} of delay for a single nanometre of bump,
+and a complete half-cycle of delay, which is the worst possible case, needs only
+\SI{3.39}{\nano\metre}. The simulation reproduces the analytic value exactly.
+This is the compact answer to the question of why a nanometre of relief on a
+substrate constitutes an industrial crisis, and it is worth carrying in mind
+through the rest of the section.
 
-\subsection{Best focus is misleading}
+\subsection{Measuring at best focus would have passed this defect}
 
-A pure phase perturbation produces almost no intensity change at best focus,
-since $|re^{i\phi}|^2 = |r|^2$. Passing a \SI{1}{\nano\metre} defect of
-\SI{50}{\nano\metre} width through the imaging model at best focus yields a
-\SI{7.7}{\percent} intensity dip, while the same defect at
-\SI{100}{\nano\metre} of defocus yields \SI{52}{\percent}.
+A defect that only delays the light, without changing how much of it returns,
+produces almost no change in brightness at best focus, because brightness
+depends on the square of the wave's magnitude and a pure delay leaves that
+magnitude untouched. Passing a \SI{1}{\nano\metre} defect of
+\SI{50}{\nano\metre} width through the imaging model at best focus yields a dip
+in intensity of \SI{7.7}{\percent}, which sits around the usual threshold of
+concern. Moving the wafer \SI{100}{\nano\metre} away from best focus takes the
+same defect to \SI{52}{\percent}.
 
 \begin{table}[htbp]
 \centering\small\sffamily
@@ -799,341 +1081,439 @@ since $|re^{i\phi}|^2 = |r|^2$. Passing a \SI{1}{\nano\metre} defect of
 CD change / \% & 37.8 & 27.0 & 7.7 & 37.6 & 52.4\\
 \bottomrule
 \end{tabular}
-\caption{The same defect through focus. A best-focus measurement alone would
-have passed it.}
+\caption{The same defect imaged at five focus settings. A measurement taken
+only at best focus would have declared it acceptable.}
 \end{table}
 
-The signature is also asymmetric about focus, which is a diagnostic in its own
-right. Two rules follow. A through-focus series should always be reported, and
-a wide smooth phase error should be treated as a placement and overlay problem
-rather than as an intensity problem.
+The signature is also noticeably asymmetric about best focus, which is a
+diagnostic feature in its own right and one that inspection tools exploit. Two
+working rules follow. A through-focus series should always be reported rather
+than a single best-focus number, and a broad, gentle delay of this kind should
+be treated as a problem of feature placement and overlay rather than one of
+brightness.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig/05_through_focus.png}
-\caption{Left, aerial-image profiles at three focus settings; right, CD change
-against defocus with the ten percent threshold marked. The best-focus curve is
-the one that would let this defect through.}
+\caption{On the left, the printed intensity profile at three focus settings; on
+the right, the resulting line-width change against defocus with the ten percent
+threshold marked. The best-focus curve is the one that would let this defect
+through inspection.}
 \end{figure}
 
-\subsection{The mechanism is phase}
+\subsection{The effect is pure delay, almost exactly}
 
-A defect perturbs the reflected field in two ways, by de-tuning local layer
-thicknesses, which alters $|r|$, and by lifting the whole column, which alters
-$\arg(r)$. Separating them gives an unusually clean answer. Retaining $|r|$ and
-flattening the phase predicts exactly zero CD change at every focus setting,
-while retaining the phase and flattening $|r|$ recovers the full result.
+A defect disturbs the reflected light in two ways at once. It changes the local
+layer thicknesses slightly, which alters how much light returns, and it lifts
+the whole column of material, which alters when that light returns. Separating
+the two in the model gives an unusually clean answer: keeping the change in
+magnitude while flattening the delay predicts exactly zero line-width change at
+every focus setting, whereas keeping the delay while flattening the magnitude
+recovers the full result.
 
-The reason follows from Section~\ref{sec:growth}. A smoothly replicated defect
-alters no local layer thickness, because every interface in the column moves
-upward together; the column is displaced rather than distorted. This is what
-makes these phase defects, and it is also why they resist repair by removing
-material, since the material that would have to be removed lies beneath forty
-bilayers.
+The reason follows directly from Section~\ref{sec:growth}. A defect smoothly
+copied upward through the whole stack alters no layer thickness anywhere,
+because every boundary in that column has moved up together, so the column has
+been displaced rather than distorted. This is what earns these defects the name
+phase defects, and it is also why they resist repair so stubbornly, since the
+material that would have to be modified lies beneath forty repeats of coating.
+For a narrow defect only partially copied upward the boundaries no longer move
+together, layer thicknesses genuinely do change, and the brightness mechanism
+should begin to contribute. Finding where that crossover happens is a
+worthwhile follow-up.
 
-For a narrow defect that replicates only partially the interfaces no longer
-move together, layer thicknesses genuinely change, and the amplitude mechanism
-should switch on. Locating that crossover is a worthwhile follow-up.
+\subsection{The printability map, with the boundary of its own validity drawn
+onto it}
 
-\subsection{The printability map and its validity boundary}
+Figure~\ref{fig:map} collects the worst-case line-width change over a realistic
+range of focus settings for every combination of defect height and width, which
+is the single most useful summary the project produces. It also carries a
+dashed line marking where the model's own assumptions break down, and that line
+is the most important thing on the figure.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{fig/05_printability_map.png}
-\caption{Worst-case CD change over $\pm\SI{100}{\nano\metre}$ of defocus. The
-dashed line marks the validity boundary of the columnar approximation and the
-dotted box marks the critical defect regime reported in the literature. The two
-regions do not overlap.}
+\caption{Worst-case line-width change across a range of defect heights and
+widths, taken over $\pm\SI{100}{\nano\metre}$ of defocus. The dashed line marks
+the limit of the approximation used to compute the map, and the dotted box
+marks the range of defects the literature treats as critical. The two regions
+barely overlap.}
+\label{fig:map}
 \end{figure}
 
 \begin{keyresult}{The central qualification of this project}
-The columnar approximation treats each lateral position as an independent
-one-dimensional stack, which requires the defect to be wide compared with both
-the wavelength, \SI{13.5}{\nano\metre}, and the depth the light penetrates into
-the stack, around \SI{125}{\nano\metre}. The critical regime reported in the
-literature spans \SIrange{0.5}{1.5}{\nano\metre} in height and
-\SIrange{10}{100}{\nano\metre} in width.
+The approximation used here treats each point across the defect as an
+independent one-dimensional stack, which requires the defect to be broad
+compared both with the wavelength, \SI{13.5}{\nano\metre}, and with the depth to
+which light penetrates the coating, around \SI{125}{\nano\metre}. The defects
+the literature treats as critical are \SIrange{0.5}{1.5}{\nano\metre} tall and
+\SIrange{10}{100}{\nano\metre} wide.
 
-The entire critical regime is therefore narrower than the penetration depth,
-and the defects that matter most are precisely those this model handles least
-well. Within that box it predicts worst-case CD changes from six to
-eighty-one percent, and none of those figures should be read as quantitative.
+The entire critical range is therefore narrower than the penetration depth, so
+the defects that matter most are precisely the ones this model handles least
+well. Within that box the map predicts worst-case line-width changes from six
+to eighty-one percent, and none of those numbers should be read as a
+quantitative prediction.
 \end{keyresult}
 
-The reversal in Section~\ref{sec:growth} might appear to undermine this section
-as well, and the reason it does not is worth stating rather than glossing.
-Worst-case CD change at \SI{50}{\nano\metre} width differs by under three
-percent between the two exponents, running $26.8$ against $27.8$ at a height of
-\SI{0.5}{\nano\metre} and $73.7$ against $75.9$ at \SI{1.5}{\nano\metre}. Two
-causes compound favourably. A Gaussian of that width sits at low $k$ where both
-exponents are gentle, so the surviving centre height differs by only about ten
-percent; and CD change is sub-linear in height, so a ten percent change in
-height costs roughly two percent of CD. A single uncalibrated parameter thus
-feeds two conclusions with markedly different sensitivity to it, and the
-substrate polishing specification should be read as a bound while printability
-across \SIrange{10}{100}{\nano\metre} can be read as a value.
+The reversal described in Section~\ref{sec:growth} might appear to undermine
+this section as well, and the reason it does not is worth setting out rather
+than glossing over. Worst-case line-width change at \SI{50}{\nano\metre} width
+differs by under three percent between the two candidate exponents, running
+$26.8$ against $27.8$ for a half-nanometre defect and $73.7$ against $75.9$ for
+one of one and a half nanometres. Two causes compound favourably here. A
+Gaussian of that width sits at low spatial frequency, where both exponents
+smooth gently, so the surviving height differs by only about ten percent; and
+line-width change grows more slowly than height does, so a ten percent change in
+height costs only about two percent of line width. A single uncalibrated
+parameter therefore feeds two conclusions with markedly different sensitivity to
+it, and the honest summary is that the substrate polishing specification should
+be read as a bound while printability across the critical range can be read as
+a value.
 
-The model retains real value within stated limits, and the direction of its
-error is known. Forbidding lateral transport inside the stack over-sharpens the
-perturbation, so the near field is overstated; the pupil then low-passes that
-field, which partially masks the error, leaving the aerial-image figure less
-wrong than the near-field one while neither becomes quantitative below
-\SI{100}{\nano\metre}. The scaling with defect height, the dominance of the
-phase mechanism, the through-focus behaviour and the shape of the boundary
-between printing and non-printing defects all survive. A quantitative CD figure
-for a sub-\SI{100}{\nano\metre} defect does not, and obtaining one requires a
-rigorous solver. A single spot-check with RCWA or FDTD would convert this
-section from qualitative to calibrated and remains the strongest single
-addition available to the project.
+The model retains real value within its stated limits, and the direction in
+which it errs is known. Forbidding light from moving sideways inside the stack
+sharpens the computed disturbance more than reality would, so the near-field
+result is overstated; the imaging system then blurs that field, which partly
+conceals the overstatement, leaving the printed-image number less wrong than
+the near-field one while neither becomes quantitative below
+\SI{100}{\nano\metre}. What survives is the way the effect scales with defect
+height, the dominance of delay over brightness, the behaviour through focus, and
+the shape of the boundary separating defects that print from those that do not.
+What does not survive is a quantitative line-width figure for a defect narrower
+than \SI{100}{\nano\metre}, and obtaining one requires a rigorous solver. A
+single comparison at one defect geometry would convert this entire section from
+qualitative to calibrated, which is why it heads the list in
+Section~\ref{sec:next}.
 
-The ten percent CD threshold used to draw the contour is a convention rather
-than a physical constant, and it requires a citation before the map can be
-quoted.
+Finally, the ten percent threshold used to draw the contour on
+Figure~\ref{fig:map} is an industry convention rather than a physical constant,
+and it needs a citation before the map can responsibly be quoted.
 
 
-\section{Prevention, inspection and repair}
+\section{Deciding whether to prevent, find, or repair a defect}
 \label{sec:decide}
 
 The framework the opening question called for can now be assembled, although
 the survey of inspection tools that would complete it remains outstanding.
 
-Three axes organise the decision. Detectability asks whether any available tool
-can see the defect. Printability asks whether it matters, and the map of
-Section~\ref{sec:print} sets that boundary. Repairability asks whether anything
-can be done afterwards.
+Three questions organise the decision, and this project's simulations answer one
+of them outright. Detectability asks whether any available tool can see the
+defect at all. Printability asks whether it matters, and the map of
+Section~\ref{sec:print} is what sets that boundary. Repairability asks whether
+anything can be done once it has been found.
 
 \begin{table}[htbp]
 \centering\small\sffamily
-\begin{tabular}{@{}lp{52mm}p{52mm}@{}}
+\begin{tabular}{@{}lp{50mm}p{50mm}@{}}
 \toprule
- & \textbf{Printable} & \textbf{Not printable}\\
+ & \textbf{Prints} & \textbf{Does not print}\\
 \midrule
-\textbf{Detectable} & Repair where possible; otherwise mitigate by pattern
-placement, or scrap & The false-alarm quadrant, where over-tight specifications
-cost yield for nothing\\
+\textbf{Can be detected} & Repair where possible; otherwise place the pattern
+to avoid it, or scrap the blank & False alarms. Over-tight specifications
+discard good blanks for no benefit\\
 \addlinespace
-\textbf{Not detectable} & The dangerous quadrant, and the reason actinic
+\textbf{Cannot be detected} & The dangerous case, and the reason actinic
 inspection exists & Harmless, and correctly ignored\\
 \bottomrule
 \end{tabular}
-\caption{The four quadrants. The lower-left cell is where the economics and the
-physics are hardest to reconcile.}
+\caption{The four possible combinations. The lower-left cell is where physics
+and economics are hardest to reconcile, because the blank passes inspection and
+then fails on the wafer.}
 \end{table}
 
-\subsection{Why non-actinic inspection falls short}
+\subsection{Why inspecting at a convenient wavelength falls short}
 
-The intuitive claim holds that deep-ultraviolet light cannot see buried phase
-defects. Seki and co-workers~\cite{seki2012} support something more specific and
-more troubling. Inspecting the same defects at \SI{13.5}{}, \SI{193}{},
-\SI{257}{}, \SI{365}{}, \SI{488}{} and \SI{532}{\nano\metre}, they found that
-each wavelength detected defects the others missed, and that some defects
-visible only at the longer wavelengths were printable. Longer wavelengths
-penetrate further into the multilayer, and that additional penetration fails to
+The intuitive claim is that ordinary deep-ultraviolet inspection light cannot
+see a defect buried under the multilayer. The literature supports something
+more specific and considerably more troubling. Seki and
+co-workers~\cite{seki2012} inspected the same set of defects at six different
+wavelengths, from \SI{13.5}{\nano\metre} up to \SI{532}{\nano\metre}, and found
+that each wavelength detected defects the others missed, and that some defects
+visible only at the longer wavelengths went on to print. Longer wavelengths do
+penetrate further into the multilayer, and that extra penetration fails to
 translate into better detection.
 
-The defensible statement is therefore that the mapping from measured signal to
-printed consequence is tool-dependent and non-monotonic, so a non-actinic tool
-mis-ranks defects rather than merely missing some of them. A mis-ranking is the
-harder problem, since it remains invisible to whoever reads the inspection
-report.
+The defensible statement is therefore that the relationship between what a tool
+measures and what eventually prints is specific to that tool and does not
+improve smoothly with wavelength, so a conventional tool mis-ranks defects
+rather than simply failing to see some of them. A mis-ranking is the harder
+problem of the two, because it stays invisible to whoever reads the inspection
+report and acts on it.
+
+Figure~\ref{fig:speckle} illustrates the other half of the detection problem,
+which is that a defect has to be distinguished against a background. The
+multilayer surface is never perfectly smooth, and its residual roughness
+produces a mottled pattern of optical delay across the whole blank. A real
+defect has to stand out against that mottle, so detectability depends on the
+ratio of signal to background rather than on the signal alone, and a
+sensitivity figure quoted without reference to the background is incomplete as
+a specification.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.70\textwidth]{fig-lit/wang-fig2-6-roughness-vs-defect.jpg}
+\caption{(a) The pattern of optical delay produced by ordinary roughness across
+a mask blank, and (b) the delay produced by a single Gaussian defect of the kind
+modelled in Section~\ref{sec:print}. Any inspection tool has to separate the
+second from the first. Reproduced for classroom use from Wang~\cite{wang2017},
+Fig.~2.6.}
+\label{fig:speckle}
+\end{figure}
 
 \subsection{What this project contributes to the repair question}
 
-The finding of Section~\ref{sec:print}, that the defect signature is almost
-purely a phase effect, carries a direct consequence. A buried phase defect
-cannot be repaired, because the material that would have to be modified lies
-under \SI{278}{\nano\metre} of multilayer. The practical responses are
-compensation, in which a nearby absorber edge is modified to cancel the imaging
-effect; avoidance, in which the pattern is placed so that the defect falls
-beneath an absorber line; and prevention at the process level. Absorber-pattern
-defects sit on the surface and are repaired routinely, so the asymmetry between
-the two classes should be explicit in any framework rather than smoothed over.
+The finding of Section~\ref{sec:print}, that a replicated defect acts almost
+purely by delaying the light, carries a direct and somewhat unwelcome
+consequence. A buried defect of this kind cannot be repaired, because the
+material that would have to be altered lies under \SI{278}{\nano\metre} of
+carefully deposited coating and cannot be reached without destroying everything
+above it. The practical responses available are compensation, in which a nearby
+edge of the absorbing pattern is deliberately modified so that its imaging
+effect cancels the defect's; avoidance, in which the pattern is positioned so
+the defect falls underneath an absorbing line where it never sees much light;
+and prevention at the process level.
 
-\subsection{What remains}
+Defects in the absorbing pattern on top, by contrast, sit on the surface where
+they can be reached, and repairing them by local deposition or local etching is
+routine. Any framework presented to a reader should therefore make the
+asymmetry between those two classes explicit, rather than implying that a repair
+exists for everything.
 
-The following are needed to complete this section and are not yet written.
+Figure~\ref{fig:mask3d} shows a related consequence of that absorbing layer
+which this project's model cannot capture at all. Because the absorber has real
+thickness, light arriving at an angle casts a small shadow and reflects from the
+sidewalls, so the printed image depends on absorber thickness in ways a flat
+model cannot represent. Thinning the absorber from \SI{70}{} to
+\SI{42}{\nano\metre} widens the usable focus range from \SI{134}{} to
+\SI{176}{\nano\metre}, which is a substantial gain and explains the current
+interest in new absorber materials.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{fig-lit/wang-fig1-6-mask3d-window.jpg}
+\caption{The usable range of focus and exposure for two absorber thicknesses,
+showing the process window shrinking from \SI{176}{\nano\metre} of depth of
+focus to \SI{134}{\nano\metre} as the absorber thickens from \SI{42}{} to
+\SI{70}{\nano\metre}. Effects of this kind lie outside the model used in this
+report, for the reason given in Section~\ref{sec:limits}. Reproduced for
+classroom use from Wang~\cite{wang2017}, Fig.~1.6.}
+\label{fig:mask3d}
+\end{figure}
+
+\subsection{What still has to be written}
+
+The following items are needed to complete this section and have not been
+attempted, because each depends on reading that remains outstanding.
 
 \begin{itemize}
-\item The inspection-mode table, recording for each of actinic blank
-inspection, actinic patterned-mask imaging, at-wavelength reflectometry,
-deep-ultraviolet inspection, electron-beam inspection and atomic force
-microscopy what physical quantity it measures, its sensitivity, its throughput
-and what it cannot see.
-\item Phase-contrast inspection, in which shifting the pupil background by
-$\pm\ang{90}$ converts a phase object into an intensity signal. The reason a
-phase object vanishes in bright field at best focus already follows from
-Section~\ref{sec:print}; the signal-to-noise improvement it buys requires
-writing up.
-\item Signal-to-noise rather than sensitivity. Detection measures signal
-against speckle, camera and shot noise together, and a sensitivity figure
-quoted without a noise floor is incomplete as a specification. A reported mask
-roughness of \SI{77}{\pico\metre} r.m.s.\ sets that floor.
+\item The inspection-mode table, recording for each available technique what
+physical quantity it actually measures, how sensitive it is, how fast it is,
+and, most importantly, what it is blind to.
+\item Phase-contrast inspection, in which deliberately delaying the background
+light inside the instrument converts an invisible delay into a visible change
+in brightness. Section~\ref{sec:print} already explains why such a defect
+vanishes under ordinary illumination at best focus, so the remaining work is to
+quantify the improvement this technique buys.
+\item Detection expressed as a ratio of signal to background, along the lines
+of Figure~\ref{fig:speckle}, using the reported mask roughness of
+\SI{77}{\pico\metre} to set that background.
 \item Registration and coordinate transfer. Having located a
 \SI{50}{\nano\metre} defect somewhere on a \SI{152}{\milli\metre} blank, its
-position must reach the repair tool and then the pattern-placement decision. A
-defect that cannot be relocated can be neither repaired nor avoided.
-\item Pattern shift, computed rather than asserted. Everything modelled here
-describes a bare multilayer carrying no absorber, so the claim that a defect
-can be hidden beneath an absorber line is cited rather than computed.
+position has to be communicated accurately enough for a repair tool to find it
+again, and for the pattern-placement decision to make use of it. A defect that
+cannot be relocated can be neither repaired nor avoided.
+\item Pattern-shift avoidance, computed rather than asserted. Everything
+modelled in this report describes a bare multilayer with no absorbing pattern
+on top, so the claim that a defect can be hidden beneath an absorber line is
+currently taken from the literature rather than demonstrated here.
 \end{itemize}
 
 
-\section{Experimental validation}
+\section{An experiment that would test the model against real data}
 \label{sec:experiment}
 
-Tool access is available and conditional on a written proposal, which makes the
-experiment plan a deliverable in its own right rather than a write-up after the
-fact. The purpose of the experiment is to discipline the modelling machinery
-against data, and the most valuable option available is also the least
-elaborate.
+Access to deposition and metrology equipment is available and conditional on a
+written proposal, which makes the experiment plan a deliverable in its own right
+rather than a write-up produced afterwards. The purpose of the experiment is to
+discipline the modelling against measurement, and the most valuable option
+available happens also to be the least elaborate.
 
 The primary request is X-ray reflectometry of a single sputtered film. One
-molybdenum film, measured by XRR and fitted with this project's own Parratt
-recursion, tests the optics, the density assumption and the roughness model
-simultaneously against real data, since XRR is the same model evaluated at
-\SI{0.154}{\nano\metre} and grazing incidence. A secondary request is atomic
-force microscopy of a substrate, which would supply a measured roughness power
-spectrum and allow the defect model to run on a real surface rather than a
-synthetic bump, addressing the calibration gap identified in
-Section~\ref{sec:growth} from the measurement side.
+molybdenum film, measured by this technique and then fitted using this
+project's own optical model, would test the optics, the assumed material
+density and the roughness description all at once against real data, because
+X-ray reflectometry is the same calculation evaluated at a much shorter
+wavelength and a grazing angle. It is also the only realistic route to
+strengthening the comparison of Section~\ref{sec:trust} beyond the single
+published curve it currently rests on.
 
-The proposal itself requires a hypothesis, a measurable, an instrument, an
-uncertainty budget, and a statement of what result would falsify the model. The
-last of those is what distinguishes a proposal from a request.
+A secondary request is atomic-force microscopy of a polished substrate, which
+would supply a measured description of real surface roughness and allow the
+defect model of Section~\ref{sec:growth} to run on a real surface rather than on
+a synthetic bump. That would address the calibration gap identified there from
+the measurement side rather than from the literature side.
 
-Should access not materialise, the honest substitute is an extension of the
+The proposal itself needs a hypothesis, a measurable quantity, a named
+instrument, an uncertainty budget, and an explicit statement of what result
+would prove the model wrong. That last item is what distinguishes a proposal
+from a request for machine time.
+
+Should access not materialise, the honest substitute is to extend the
 literature comparison already begun in Section~\ref{sec:trust}, comparing
-computed reflectance, bandwidth and centre wavelength against further published
-measurements and accounting for each discrepancy.
+computed reflectance, bandwidth and peak wavelength against further published
+measurements and accounting for each discrepancy individually.
 
 
-\section{What the model cannot say}
+\section{Eight things this report cannot tell you}
 \label{sec:limits}
 
-These limitations are collected here because several conclusions above depend
-on them, and because a reader is entitled to see them in one place.
+These limitations are collected in one place because several conclusions above
+depend on them, and because a reader is entitled to see them together rather
+than scattered through footnotes.
 
 \begin{enumerate}
-\item \textbf{The columnar approximation fails where the interesting defects
-are.} Printability figures below \SI{100}{\nano\metre} of width are scalings
-rather than values.
-\item \textbf{The growth law's magnitude is uncalibrated, though its form is
-now sourced.} Stearns fixes the exponent while sweeping $\nu$ freely, so the
-smoothing length remains a guess and the polishing specification scales
-linearly with it. The choice between $m = 2$ and $m = 4$ is a judgement still
-to be defended for sputtered Mo/Si.
-\item \textbf{Illumination is a single coherent plane wave.} Real tools are
-partially coherent, which smooths the through-focus behaviour and shifts the
-printability contour.
-\item \textbf{Defects are one-dimensional.} A real defect is a
-two-dimensional bump and diffracts differently from the infinite ridge modelled
-here.
-\item \textbf{No absorber appears anywhere in the model.} This excludes any
-pattern-shift result, any compensational repair, and any true mask
-three-dimensional shadowing, the last of which is lateral light transport
-between columns and therefore structurally outside a columnar model.
-\item \textbf{Optical constants come from atomic scattering factors.} These are
-least reliable near an absorption edge, and \SI{13.5}{\nano\metre} sits close
-to the silicon L edge, so the predicted absolute reflectance inherits that
-uncertainty. Section~\ref{sec:trust} quantifies it at about two percent.
-\item \textbf{Roughness removes light without accounting for its destination.}
-The energy balance supplies a total scattered fraction and carries no angular
-information, so it bounds flare rather than predicting it.
-\item \textbf{No thermal or lifetime modelling.} Twenty-six percent of the
-incident light is absorbed at each bounce and nothing here addresses what that
-does over time.
+\item \textbf{The imaging approximation fails exactly where the interesting
+defects are.} This is the central qualification of Section~\ref{sec:print}.
+Printability figures for defects narrower than \SI{100}{\nano\metre} describe
+trends rather than values.
+\item \textbf{The growth law's magnitude is uncalibrated, although its form is
+now properly sourced.} Stearns fixes the exponent while leaving the multiplying
+constant free, so the smoothing length remains an assumption and the polishing
+specification scales directly with it. The choice between the two candidate
+exponents is a judgement that still has to be defended for sputtered Mo/Si.
+\item \textbf{The illumination is idealised.} Real tools illuminate the mask
+from a range of angles at once, which softens the behaviour through focus and
+shifts the printability contour.
+\item \textbf{Defects are treated as one-dimensional ridges.} A real defect is
+a two-dimensional bump, and a round bump scatters light differently from the
+infinitely long ridge modelled here.
+\item \textbf{No absorbing pattern appears anywhere in the model.} This rules
+out any computed result on pattern-shift avoidance, on compensating repair, and
+on the shadowing effects illustrated in Figure~\ref{fig:mask3d}, the last of
+which involves light moving sideways between neighbouring columns and is
+therefore structurally outside the approximation used here.
+\item \textbf{Optical constants come from tabulated atomic data.} Such tables
+are least reliable close to an absorption edge, and \SI{13.5}{\nano\metre} sits
+close to the silicon L edge, so the predicted absolute reflectance inherits
+that uncertainty. Section~\ref{sec:trust} puts it at about two percent.
+\item \textbf{Roughness removes light without accounting for where it goes.}
+The energy audit supplies a total scattered fraction and no information about
+direction, so it places an upper bound on stray light rather than predicting
+it.
+\item \textbf{Nothing here addresses heat or lifetime.} Twenty-six percent of
+the incident light is absorbed at every bounce, and what that does to a mirror
+over years of operation falls entirely outside the scope of this work.
 \end{enumerate}
 
 
-\section{Conclusions and next steps}
+\section{Conclusions, and the three measurements that would move the work
+furthest}
 \label{sec:next}
 
-The question this project set out to answer admits a partial answer. Deposition
-errors separate cleanly by character: uniform scale errors de-tune and are
-corrected in the recipe, while random and correlated errors destroy reflectance
-and must be prevented at the tool, with the specification belonging on the
-mid-frequency band of the rate signal where the damage is worst. Interface
-imperfection must be described by the mechanism actually present, since the
-available descriptions diverge by more than the entire thickness-error budget
-and only one of them conserves energy. Substrate defects reach the surface
-largely intact or largely suppressed according to an exponent that is not yet
-settled, and once they arrive their effect is almost purely a phase effect,
-which places them beyond repair and leaves prevention, compensation and pattern
-avoidance as the available responses.
+The question this project set out to answer admits a partial answer, and the
+partial answer is worth stating in full.
 
-Three things would move the work furthest, in order.
+Deposition errors separate cleanly by character. A uniform scaling of every
+layer merely mistunes the mirror and is corrected by changing the recipe, while
+random and correlated errors destroy reflectance irrecoverably and have to be
+prevented at the tool. Among those, errors persisting over roughly ten layers do
+the most damage, so the specification belongs on the medium-term stability of
+the deposition rate rather than on its noise or its drift.
+
+Interface imperfection has to be described by whichever mechanism is physically
+present, because the three available descriptions diverge by more than the
+entire thickness-error budget and only one of them conserves energy. A diffusion
+barrier is worth adding and is not worth making thick enough to suppress
+inter-diffusion completely.
+
+Substrate defects arrive at the surface either largely intact or largely
+suppressed, depending on an exponent that has not been settled, and once they
+arrive their effect is almost entirely a delay of the reflected light rather
+than a reduction of it. That places them beyond repair and leaves prevention,
+compensation and pattern avoidance as the only available responses, which is a
+materially different situation from defects in the absorbing pattern above.
+
+Three things would move the work furthest, in order of value.
 
 \begin{enumerate}
-\item \textbf{A fitted $\nu$ or smoothing length for sputtered Mo/Si.} Stearns
-now supplies the law's form while sweeping its magnitude freely, so
+\item \textbf{A fitted smoothing constant for sputtered Mo/Si.} Stearns now
+supplies the form of the law while leaving its magnitude free, so
 Section~\ref{sec:growth} remains a bound until a value fitted against measured
-power-spectral-density data exists. This is the single highest-value missing
-number.
-\item \textbf{One rigorous RCWA or FDTD spot-check} against the columnar model
-at a single defect geometry, which would convert Section~\ref{sec:print} from
-qualitative to calibrated.
-\item \textbf{Settling the exponent}, $m = 2$ from Stearns' linearised
-diffusion against $m = 4$ from Mullins surface diffusion, for the adatom
-energies of magnetron deposition. This is a judgement to be made and defended,
-since it moves the polishing specification by a factor of two and a half.
+surface data exists. This is the single highest-value missing number in the
+project.
+\item \textbf{One rigorous comparison against an exact solver} at a single
+defect geometry, which would convert Section~\ref{sec:print} from qualitative to
+calibrated and would settle how far the approximation can be trusted.
+\item \textbf{Settling the exponent} between the two candidates for the atom
+energies typical of magnetron sputtering. This is a judgement to be made and
+defended rather than averaged, since it moves the substrate polishing
+specification by a factor of two and a half.
 \end{enumerate}
 
-Beyond those, partial coherence through even a crude sum over illumination
-angles would show how far the printability contour moves; an absorber pattern
-would allow the pattern-shift mitigation to be computed; and the process-flow
-survey of Phase~1 would supply the measured magnitudes against which all of
-Sections~\ref{sec:errors} to~\ref{sec:print} should be read.
+Beyond those, modelling a realistic spread of illumination angles would show how
+far the printability contour moves; adding an absorbing pattern would allow the
+pattern-shift mitigation to be computed rather than cited; and completing the
+process-flow survey would supply the measured magnitudes against which all of
+Sections~\ref{sec:errors} to~\ref{sec:print} should properly be read.
 
-Several questions remain genuinely open. N\'evot--Croce and Debye--Waller give
-scatter estimates differing by a factor of two while nearly agreeing on
-reflectance, and which provides the better flare bound is unresolved. The
-saturation point at $N = 42$ should be reconciled with the molybdenum
-attenuation length once the round trip and the molybdenum fraction are
-accounted for. Stearns' per-interface Lorentzian replication factor describes a
-different model from the exponential continuous-film limit, and whether the
-difference is material over forty bilayers has not been tested.
+Several questions remain genuinely open and are recorded here so they are not
+lost. The two roughness descriptions give estimates of scattered light
+differing by a factor of two while agreeing closely on reflectance, and which of
+them provides the better bound on stray light is unresolved. The saturation
+point at forty-two repeats should be reconciled with molybdenum's absorption
+length once the round trip and the molybdenum fraction are properly accounted
+for. And Stearns' per-interface expression describes a different model from the
+continuous-film limit used here, with the difference over forty repeats as yet
+untested.
 
 
 \appendix
-\section{Reproducing the results}
+\section{Reproducing everything in this report}
 
-Every figure and number in this report regenerates from six scripts, and no
-figure is drawn by hand.
+Every computed number and figure regenerates from six scripts, and no computed
+figure was drawn by hand.
 
 \begin{table}[htbp]
 \centering\small\sffamily
 \begin{tabular}{@{}llc@{}}
 \toprule
-\textbf{Script} & \textbf{Produces} & \textbf{Section}\\
+\textbf{Script} & \textbf{What it produces} & \textbf{Section}\\
 \midrule
-\texttt{00\_orientation.py} & Optical constants, attenuation lengths & \ref{sec:stack}\\
-\texttt{01\_ideal\_stack.py} & Period tuning, spectrum, $N$ and $\gamma$ sweeps, standing wave & \ref{sec:ideal}\\
-\texttt{02\_thickness\_errors.py} & Phase budget, sensitivity table, correlation study & \ref{sec:errors}\\
+\texttt{00\_orientation.py} & Material properties and absorption lengths & \ref{sec:stack}\\
+\texttt{01\_ideal\_stack.py} & Period tuning, spectrum, sweeps, standing wave & \ref{sec:ideal}\\
+\texttt{02\_thickness\_errors.py} & Tolerance budget, sensitivity, correlation study & \ref{sec:errors}\\
 \texttt{03\_interfaces.py} & Three interface models, asymmetry, barrier optimum & \ref{sec:interfaces}\\
-\texttt{04\_defect\_growth.py} & Replication curve, shape comparison, exponent sweep & \ref{sec:growth}\\
-\texttt{05\_defect\_printability.py} & Analytic anchor, through-focus series, printability map & \ref{sec:print}\\
+\texttt{04\_defect\_growth.py} & Replication curve, shapes, exponent comparison & \ref{sec:growth}\\
+\texttt{05\_defect\_printability.py} & Delay anchor, focus series, printability map & \ref{sec:print}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The scripts run inside the project's flake shell, for instance
-\texttt{direnv exec . python studies/01\_ideal\_stack.py}, and
-\texttt{pytest -q} should be run first. Thirty-two tests pass, each existing
-because the corresponding error is easy to write and hard to notice; seven are
-the energy-conservation checks of Section~\ref{sec:trust} and one anchors the
-model to Attwood's measured mirror.
+The scripts run inside the project's managed environment, and the automated
+test suite should be run first. Thirty-two tests pass, each one existing
+because the corresponding error is easy to make and hard to notice. Seven of
+them are the energy-conservation checks described in Section~\ref{sec:trust},
+and one anchors the model to Attwood's measured mirror.
+
+Figures taken from the literature are stored separately from computed ones and
+are reproduced for classroom use with a citation on every caption. Two of the
+sources consulted during the project restrict reproduction of their figures, and
+no figure from either appears anywhere in this report.
 
 \section{A note on how this draft was produced}
 
-The working agreement for this project normally requires its documents to
-remain scaffolds, with the analysis written by hand after predictions have been
-recorded. That requirement was deliberately set aside for this draft so that a
-collaborator could reach the current state quickly, on the understanding that
-predictions would be written against results rather than ahead of them. The
-prediction log is accordingly still empty, and the gate questions in the project
-plan remain worth answering independently. The readings offered in
-Sections~\ref{sec:stack}, \ref{sec:ideal} and~\ref{sec:errors} are one
-interpretation of the numbers rather than the only available one.
+The working agreement for this project normally requires its documents to remain
+scaffolds, with the analysis written up by hand only after predictions have been
+committed to in writing. That requirement was deliberately set aside for this
+draft so that a collaborator could reach the current state of the work quickly,
+on the understanding that predictions would be recorded against results rather
+than ahead of them. The prediction log is accordingly still empty, and the
+review questions in the project plan remain worth answering independently. The
+interpretations offered in Sections~\ref{sec:stack}, \ref{sec:ideal}
+and~\ref{sec:errors} are one reading of the numbers rather than the only
+available one.
 
 
 \begin{thebibliography}{9}
@@ -1178,6 +1558,8 @@ G. McIntyre, ``Shedding light on EUV mask inspection,'' \emph{Proc.\ SPIE}
 \bibitem{wang2017} Y.-G. Wang, \emph{Key Challenges in EUV Mask Technology:
 Actinic Mask Inspection and Mask 3D Effects}. PhD dissertation, EECS,
 University of California, Berkeley; Technical Report UCB/EECS-2017-188 (2017).
+Figures reproduced here under the classroom-use permission stated in that
+report.
 \end{thebibliography}
 
 \end{document}
