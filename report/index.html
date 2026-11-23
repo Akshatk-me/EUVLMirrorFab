@@ -1,0 +1,1045 @@
+<title>Mo/Si Multilayer Defect Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+:root{
+  --ground:#f5f7f9; --surface:#ffffff; --surface-2:#eef2f6;
+  --ink:#151a21; --ink-2:#434c57; --muted:#6b7682; --line:#dce3ea;
+  --accent:#1d5fae; --accent-soft:#e7f0fa;
+  --flag:#b4501c; --flag-soft:#fbefe7;
+  --good:#1b7a56; --good-soft:#e5f3ed;
+  --mo:#c3cdd7; --si:#eef2f6;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0f131a; --surface:#161d26; --surface-2:#1c242e;
+    --ink:#e7ecf2; --ink-2:#b6c0cb; --muted:#8c97a4; --line:#28313c;
+    --accent:#77ace9; --accent-soft:#16283d;
+    --flag:#e9966e; --flag-soft:#2d2019;
+    --good:#5fc098; --good-soft:#14281f;
+    --mo:#39434f; --si:#1c242e;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0f131a; --surface:#161d26; --surface-2:#1c242e;
+  --ink:#e7ecf2; --ink-2:#b6c0cb; --muted:#8c97a4; --line:#28313c;
+  --accent:#77ace9; --accent-soft:#16283d;
+  --flag:#e9966e; --flag-soft:#2d2019;
+  --good:#5fc098; --good-soft:#14281f;
+  --mo:#39434f; --si:#1c242e;
+}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--serif);
+  font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 100px}
+
+/* ---- masthead ---- */
+header.top{padding:60px 0 0}
+.eyebrow{font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font-family:var(--sans);font-weight:700;font-size:clamp(32px,5vw,50px);
+  line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:19ch}
+.standfirst{font-size:20px;line-height:1.55;color:var(--ink-2);max-width:62ch;margin:20px 0 0}
+.byline{font-family:var(--sans);font-size:13px;color:var(--muted);margin:26px 0 0;
+  display:flex;flex-wrap:wrap;gap:8px 20px}
+.byline b{color:var(--ink-2);font-weight:600}
+
+/* the bilayer rule: a Mo/Si stack seen edge-on */
+.stackrule{display:flex;height:9px;margin:34px 0 0;overflow:hidden;border-radius:1px}
+.stackrule i{display:block;height:100%}
+.stackrule i:nth-child(odd){background:var(--mo);flex:0 0 11px}
+.stackrule i:nth-child(even){background:var(--si);flex:0 0 17px}
+
+/* ---- layout ---- */
+.cols{display:grid;grid-template-columns:1fr;gap:50px;margin-top:52px}
+@media(min-width:1040px){.cols{grid-template-columns:196px minmax(0,1fr);gap:64px;align-items:start}
+  nav.toc{position:sticky;top:28px}}
+nav.toc ol{list-style:none;margin:0;padding:0;font-family:var(--sans);font-size:13px}
+nav.toc li{margin:0 0 3px}
+nav.toc a{display:flex;gap:9px;padding:5px 8px;border-radius:5px;color:var(--ink-2);
+  text-decoration:none;line-height:1.35}
+nav.toc a:hover{background:var(--surface-2);color:var(--ink)}
+nav.toc a span{color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 14px}
+nav.toc .tochead{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);padding:0 8px;margin:0 0 12px}
+main{min-width:0;max-width:72ch}
+
+/* ---- sections ---- */
+section{padding-top:16px;margin-top:40px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;margin-top:0}
+h2{font-family:var(--sans);font-weight:600;font-size:27px;letter-spacing:-.015em;
+  line-height:1.2;margin:0;text-wrap:balance;display:flex;align-items:baseline;gap:12px}
+h2 .num{font-family:var(--mono);font-size:14px;font-weight:400;color:var(--accent);
+  flex:0 0 auto;padding-top:2px}
+h3{font-family:var(--sans);font-weight:600;font-size:18px;letter-spacing:-.005em;
+  margin:36px 0 0;text-wrap:balance}
+p{margin:15px 0 0;max-width:66ch}
+.lede{font-size:18.5px;color:var(--ink-2);max-width:64ch}
+a{color:var(--accent)}
+strong{font-weight:600}
+code,.num-i{font-family:var(--mono);font-size:.88em;background:var(--surface-2);
+  padding:1px 5px;border-radius:3px}
+ul,ol.body{margin:14px 0 0;padding-left:22px;max-width:65ch}
+li{margin:7px 0}
+
+/* ---- status chips ---- */
+.chip{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;padding:3px 8px;border-radius:3px;white-space:nowrap;
+  display:inline-block;vertical-align:3px}
+.chip.done{background:var(--good-soft);color:var(--good)}
+.chip.part{background:var(--accent-soft);color:var(--accent)}
+.chip.todo{background:var(--flag-soft);color:var(--flag)}
+
+/* ---- callouts: only three kinds, and they mean different things ---- */
+.note{margin:22px 0 0;padding:15px 18px;border-left:3px solid;border-radius:0 5px 5px 0;
+  background:var(--surface);font-size:16px;max-width:66ch}
+.note p{margin:8px 0 0;font-size:16px}.note p:first-of-type{margin:0}
+.note .lab{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;display:block;margin:0 0 7px}
+.note.find{border-color:var(--good)}.note.find .lab{color:var(--good)}
+.note.assume{border-color:var(--flag);background:var(--flag-soft)}
+.note.assume .lab{color:var(--flag)}
+.note.cite{border-color:var(--muted);background:var(--surface-2)}
+.note.cite .lab{color:var(--muted)}
+.note.open{border-color:var(--accent);background:var(--accent-soft)}
+.note.open .lab{color:var(--accent)}
+
+/* ---- placeholder blocks ---- */
+.placeholder{margin:22px 0 0;padding:20px 22px;border:1px dashed var(--line);
+  border-radius:6px;background:var(--surface);max-width:66ch}
+.placeholder .lab{font-family:var(--sans);font-size:10.5px;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--flag);display:block;margin:0 0 9px}
+.placeholder ul{margin-top:10px}
+.placeholder p{font-size:16px}
+
+/* ---- tables ---- */
+.tw{overflow-x:auto;margin:22px 0 0;border:1px solid var(--line);border-radius:6px;
+  background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:13.5px}
+th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12.5px}
+td.w{white-space:normal;min-width:19em}
+tbody tr:hover{background:var(--surface-2)}
+
+/* ---- figures ---- */
+figure{margin:30px 0 0}
+figure img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);
+  border-radius:6px;padding:10px}
+figcaption{font-family:var(--sans);font-size:12.5px;line-height:1.5;color:var(--muted);
+  margin:10px 0 0;max-width:66ch}
+figcaption b{color:var(--ink-2);font-weight:600}
+
+/* ---- key-number strip ---- */
+.kn{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:1px;
+  margin:26px 0 0;background:var(--line);border:1px solid var(--line);border-radius:6px;
+  overflow:hidden}
+.kn div{background:var(--surface);padding:14px 16px}
+.kn dt{font-family:var(--sans);font-size:10.5px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);margin:0}
+.kn dd{font-family:var(--mono);font-size:21px;color:var(--ink);margin:6px 0 0;
+  font-variant-numeric:tabular-nums}
+.kn dd small{font-size:12px;color:var(--muted);font-family:var(--sans)}
+
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);
+  font-family:var(--sans);font-size:13px;color:var(--muted);max-width:66ch}
+::selection{background:var(--accent-soft)}
+a:focus-visible,nav.toc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">Nanomanufacturing Processes &middot; Project report, draft 2</p>
+  <h1>Mo/Si multilayer EUV mirrors: fabrication, defects, repairability</h1>
+  <p class="standfirst">Which deposition and substrate defects actually matter — and which of
+  them are best answered by preventing, inspecting, or repairing them.</p>
+  <p class="byline">
+    <span><b>Status</b> Phases 0, 2 and 3 complete; 1 and 4 blocked on literature</span>
+    <span><b>Updated</b> 23 November 2026</span>
+    <span><b>Code</b> 32 tests passing, 13 figures reproducible</span>
+  </p>
+  <div class="stackrule" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+</header>
+
+<div class="cols">
+<nav class="toc" aria-label="Contents">
+  <p class="tochead">Contents</p>
+  <ol>
+    <li><a href="#s0"><span>—</span>Summary</a></li>
+    <li><a href="#s1"><span>1</span>Why a multilayer at all</a></li>
+    <li><a href="#s2"><span>2</span>Process flow &amp; taxonomy</a></li>
+    <li><a href="#s3"><span>3</span>Trusting the model</a></li>
+    <li><a href="#s4"><span>4</span>The ideal mirror</a></li>
+    <li><a href="#s5"><span>5</span>What errors cost</a></li>
+    <li><a href="#s6"><span>6</span>Interfaces</a></li>
+    <li><a href="#s7"><span>7</span>Defect growth</a></li>
+    <li><a href="#s8"><span>8</span>Does it print?</a></li>
+    <li><a href="#s9"><span>9</span>Inspect or repair</a></li>
+    <li><a href="#s10"><span>10</span>Experiment</a></li>
+    <li><a href="#s11"><span>11</span>Limitations</a></li>
+    <li><a href="#s12"><span>12</span>What's next</a></li>
+    <li><a href="#s13"><span>13</span>Reproducing this</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="s0">
+<h2><span class="num">00</span>What we found</h2>
+<p class="lede">This project asks a narrow question with a broad answer: when a Mo/Si
+mirror comes out imperfect, is the right response to fix the process, to inspect and
+work around it, or to repair the part? Six findings, in the order they surprised us.</p>
+
+<p><strong>The solver was wrong, and only an energy balance could have caught it.</strong>
+Peak reflectance alone cannot distinguish a correct layered-optics solver from several
+plausibly broken ones — almost any bug still yields a believable peak near 13.5 nm. Adding
+a transmission path and checking R&nbsp;+&nbsp;T&nbsp;+&nbsp;A&nbsp;=&nbsp;1 immediately read
+<span class="num-i">1.066</span> instead of 1, and exposed two independent errors in the
+absorption path. Both are now fixed; the books balance to 2.5&times;10<sup>&minus;8</sup>.</p>
+
+<p><strong>Correlated deposition errors cost up to six times more than white noise of the
+same magnitude</strong> — but the penalty peaks at intermediate correlation length and then
+falls again, which is the more interesting half of the result. Rate wander lasting about ten
+layers is the dangerous regime: fast enough that it isn't a calibration offset you could
+dial out, slow enough that it doesn't average away.</p>
+
+<p><strong>"Interface width" is three different things and they are not interchangeable.</strong>
+At 1 nm of width, modelling interdiffusion as roughness rather than as an explicit silicide
+layer changes peak reflectance by 0.09 — larger than the entire thickness-error budget.</p>
+
+<p><strong>Diffusion barriers have an interior optimum, and full blocking is pointless.</strong>
+A B<sub>4</sub>C barrier thick enough to stop interdiffusion completely gives no more
+reflectance than having no barrier at all; the gain sits at roughly half that thickness.</p>
+
+<p><strong>The defects the industry worries about are exactly the ones our model handles
+worst.</strong> This is the central honest result of the project, and section 8 is built
+around it rather than around hiding it.</p>
+
+<p><strong>The growth model's relaxation exponent was unsourced — and wrong.</strong>
+The code smoothed defects with a k<sup>4</sup> law justified by assertion. Stearns, the
+paper it cites, writes k<sup>2</sup>. Correcting it moves the substrate polishing specification
+by a factor of 2.5 and <em>reverses</em> section 7's headline — while leaving section 8's
+printability conclusion almost untouched. One uncalibrated parameter, two conclusions, very
+different sensitivity.</p>
+
+<p><strong>The library's default stack was 70 pm off resonance</strong> — a reminder that in
+a field where the tolerances are picometres, a default is a claim.</p>
+
+<dl class="kn">
+  <div><dt>Peak reflectance</dt><dd>0.737</dd></div>
+  <div><dt>Bandwidth (FWHM)</dt><dd>0.606<small> nm</small></dd></div>
+  <div><dt>Absorbed per bounce</dt><dd>26<small> %</small></dd></div>
+  <div><dt>Through 11 mirrors</dt><dd>3.9<small> %</small></dd></div>
+  <div><dt>Energy residual</dt><dd>2.5e-8</dd></div>
+</dl>
+</section>
+
+<section id="s1">
+<h2><span class="num">01</span>Why a multilayer at all <span class="chip done">complete</span></h2>
+<p class="lede">Everything downstream depends on four numbers, so it is worth getting them
+in front of you before any modelling.</p>
+
+<h3>No single surface can work</h3>
+<p>At 13.5 nm every material has a refractive index within about 10% of vacuum. For
+molybdenum &delta;&nbsp;=&nbsp;0.076, for silicon &delta;&nbsp;=&nbsp;0.001. A single Si/Mo
+interface at 6&deg; from the normal reflects <strong>4.4&times;10<sup>&minus;5</sup></strong>
+of the light. There is no choice of materials that fixes this; it is a consequence of how
+weakly matter interacts with light at this wavelength.</p>
+
+<p>The way out is to give up on one strong reflection and add up eighty weak ones. Stack
+alternating Mo and Si layers with a period of about 6.95 nm and every interface returns its
+tiny amplitude <em>in phase</em> with the others. Forty periods takes you from
+4.4&times;10<sup>&minus;5</sup> to <strong>0.73</strong>. That is the whole idea, and the
+phase condition is why the thickness tolerances in section 5 are so brutal.</p>
+
+<h3>Why the stack stops improving at about forty periods</h3>
+<p>Mo's attenuation length at 13.5 nm is 167 nm, and forty periods is 278 nm of stack. The
+light simply does not reach the bottom. Sweeping the period count confirms it: reflectance
+reaches 99% of its saturated value at <strong>N&nbsp;=&nbsp;42</strong>, and periods beyond
+roughly fifty sit in the dark, contributing nothing but cost and deposition time.</p>
+
+<p>This has a direct consequence for the rest of the report. A defect buried thirty periods
+down is nearly invisible, because the field that would have to scatter off it has already
+decayed. Defects near the <em>top</em> of the stack, and defects at the substrate that
+propagate <em>up</em> to the top, are the ones that matter.</p>
+
+<h3>Why 13.5 nm specifically</h3>
+<p>Silicon has an absorption edge — the L-edge — just below 100 eV. Sweeping &beta; for Si
+across that region shows it jump by roughly a factor of six between 13.0 nm and 12.0 nm.
+Sitting on the long-wavelength side of the edge is what makes silicon an almost transparent
+spacer: &beta;<sub>Si</sub>&nbsp;=&nbsp;0.0018 against &beta;<sub>Mo</sub>&nbsp;=&nbsp;0.0064.
+Pair that with Mo's large &delta; and you have the requirement for a multilayer: strong
+scattering contrast from one material, low absorption from the other.</p>
+
+<div class="note cite"><span class="lab">Needs a citation</span>
+<p>The mirror fixes the upper bound on wavelength; the <em>source</em> fixes the rest. The
+13.5 nm figure comes from where tin plasma emits efficiently, and the two constraints were
+settled together historically. That argument is not sourced in this draft.</p></div>
+
+<h3>The number that makes all of this matter</h3>
+<p>An EUV scanner puts roughly eleven of these mirrors in series. At R&nbsp;=&nbsp;0.737 per
+bounce, total throughput is <strong>3.9%</strong>. Losing one percentage point of
+reflectance per mirror — from 0.737 to 0.727 — costs about 14% of the light at the wafer.
+That is why a sensitivity analysis measured in thousandths of R is not excessive precision;
+it is the actual engineering currency.</p>
+</section>
+
+<section id="s2">
+<h2><span class="num">02</span>Process flow and defect taxonomy <span class="chip todo">blocked on literature</span></h2>
+<p class="lede">This section is deliberately empty. It is the one part of the project that
+cannot be computed, and writing it from memory would mean inventing numbers.</p>
+
+<div class="placeholder"><span class="lab">Placeholder — needs sources before writing</span>
+<p>The modelling in sections 5–8 is only meaningful against real process magnitudes. What
+goes here:</p>
+<ul>
+  <li><strong>Deposition.</strong> Magnetron vs ion-beam sputtering for production
+  multilayers, and why. Arrival energy, resulting film density, achieved period
+  reproducibility.</li>
+  <li><strong>The substrate.</strong> Low-thermal-expansion material, polishing spec, and
+  the roughness bands (high / mid / low spatial frequency) with what each does optically.</li>
+  <li><strong>The blank as a mechanical part.</strong> Backside conductive coating,
+  electrostatic chucking, and the flatness spec — a blank is specified for flatness, not
+  only roughness, and chucking distortion feeds straight into pattern placement.</li>
+  <li><strong>Defect size conventions.</strong> Blank defects are counted in SEVD
+  (spherical-equivalent volume diameter), not height. A "20 nm defect" is not 20 nm tall,
+  and section 8's map is plotted against height and width — the conversion has to be
+  settled or the comparison is meaningless.</li>
+  <li><strong>The historical trend</strong> in defect size and density, against what the
+  roadmap demanded.</li>
+</ul>
+<p>Two sources are already indexed in <code>lit/INDEX.md</code> and cover part of this.
+Four more are needed; they are listed in section 12.</p>
+</div>
+
+<div class="note open"><span class="lab">Why this matters more than it looks</span>
+<p>Three numbers used later in this report are currently assumed rather than measured: the
+smoothing length <span class="num-i">L_s</span>, the no-barrier interface width, and the
+printability threshold. All three live in this section. Until it is written, several
+conclusions below are bounds rather than values, and they are marked as such.</p></div>
+</section>
+
+<section id="s3">
+<h2><span class="num">03</span>Why you can trust the model <span class="chip done">complete</span></h2>
+<p class="lede">A reflectance curve is a bad test of a reflectance solver. This section
+describes the ladder we actually climbed, and the two bugs it caught.</p>
+
+<p>The problem with validating this kind of code is that the obvious check is nearly
+useless. Almost any sign error, index slip or wrong Fresnel branch still produces a curve
+between 0 and 1 with a peak somewhere near 13.5 nm. It looks right. So we built a ladder of
+five checks, each cheap, each catching a different class of error.</p>
+
+<div class="tw"><table>
+<thead><tr><th>Rung</th><th class="w">What it tests</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="w">Orientation numbers — &delta;, &beta;, attenuation lengths. Catches bad optical constants and unit errors.</td><td><span class="chip done">pass</span></td></tr>
+<tr><td>2</td><td class="w">Analytic Bragg condition and phase budget, by hand. Catches sign and convention errors that still look plausible.</td><td><span class="chip done">pass</span></td></tr>
+<tr><td>3</td><td class="w">Energy conservation, R&nbsp;+&nbsp;T&nbsp;+&nbsp;A&nbsp;=&nbsp;1. The strongest test available.</td><td><span class="chip done">pass</span></td></tr>
+<tr><td>4</td><td class="w">Comparison against published measured Mo/Si curves. <b>Closed against Attwood Fig. 4.6</b> — a 40-pair mirror, d&nbsp;=&nbsp;6.77 nm, &Gamma;&nbsp;=&nbsp;0.45: we give 0.7320 against his quoted 0.74 sharp-interface theory, &lambda;<sub>peak</sub> within 34 pm, and his measured 0.665 reproduced to 0.676 with the &sigma;&nbsp;=&nbsp;6.5&nbsp;Å he prescribes. The residual is the one he names himself — layer density and scattering-factor accuracy near the Si L-edge, worth ~2%.</td><td><span class="chip done">pass</span></td></tr>
+<tr><td>5</td><td class="w">Rigorous solver spot-check (RCWA or FDTD) at one point.</td><td><span class="chip todo">not started</span></td></tr>
+</tbody></table></div>
+
+<h3>Staging the energy check so failures localise</h3>
+<p>Energy conservation was run in two stages, because they fail differently. First with
+artificially lossless materials (&beta;&nbsp;=&nbsp;0), where A&nbsp;=&nbsp;0 and
+R&nbsp;+&nbsp;T must be exactly 1 — this exercises only the reflection and transmission
+amplitudes, no fields. It passed to <strong>4&times;10<sup>&minus;16</sup></strong> at 0&deg;,
+6&deg;, 20&deg; and 45&deg;. The reflectance path was right all along.</p>
+
+<p>Then with real absorbing materials, taking A by integrating the absorbed power density
+through the stack. That read 1.066. Because stage one had passed, the error had to be in the
+field or absorption path — and it was, twice.</p>
+
+<div class="note find"><span class="lab">Finding — two bugs</span>
+<p><strong>A missing propagator.</strong> The field routine stepped the downward amplitude
+from one layer to the next using a relation that is correct <em>at the first interface
+only</em>. The amplitude is referenced at the <em>top</em> of a layer while the reflection
+coefficient is referenced at its <em>bottom</em>, so every step after the first needs the
+one-way factor exp(&minus;i k<sub>z</sub>d) between those two planes. Without it the field
+never decays as it crosses a layer, so |E|² deep in the stack is far too large and absorption
+is massively over-counted. This is precisely the bug the project's own audit notes had
+flagged as suspected but unproven.</p>
+<p><strong>A missing refractive index.</strong> The absorbed power density used
+4&pi;&beta;/&lambda; where it should use 4&pi;&beta;&middot;Re(n)/&lambda;, because the
+imaginary permittivity is &epsilon;″&nbsp;=&nbsp;2n′n″, not 2n″. That over-counts by &delta;
+— 7.6% in Mo, and Mo is where nearly all the absorption happens. On its own it put the total
+at 1.015.</p></div>
+
+<p>A third, smaller problem turned up on the way: the field routine had its interface model
+hardcoded, so it silently disagreed with the reflectance path for any stack with non-zero
+roughness, breaking the books by 1.2% while looking like a physics problem.</p>
+
+<h3>A test that had locked in the bug</h3>
+<p>Fixing the absorption exposed something worth repeating. An existing test asserted that
+mean absorption in Mo exceeded three times that in Si. It had been calibrated while the bug
+was inflating Mo's absorption, so the correct physics made it <em>fail</em> — the true ratio
+is 2.84.</p>
+
+<p>The fix was not to relax the number. The ratio is now bounded on both sides: above by the
+per-volume coefficient ratio (&beta;&middot;Re&nbsp;n)<sub>Mo</sub>/(&beta;&middot;Re&nbsp;n)<sub>Si</sub>
+&asymp;&nbsp;3.25, and below by 2.5. It <em>must</em> sit below the coefficient ratio, because
+the standing wave is deliberately arranged to keep field out of the absorbing layer — the
+same physics as the &gamma;&nbsp;&asymp;&nbsp;0.4 optimum in section 4. A test with a
+hand-tuned threshold will happily preserve whatever bug was present when it was written.</p>
+
+<div class="note find"><span class="lab">Finding — a free capability</span>
+<p>Run the energy balance with a <em>rough</em> interface model and the residual stops being
+an error. Roughness models remove light from the specular beam without saying where it goes;
+physically it goes into diffuse scatter, which is the flare that limits imaging contrast. At
+&sigma;&nbsp;=&nbsp;0.4 nm on 40 periods the deficit is <strong>0.27%</strong> (Névot-Croce)
+and <strong>0.54%</strong> (Debye-Waller). Treat it as an upper bound on scatter — the model
+carries no angular information. Those two numbers disagree by 2&times; while nearly agreeing
+on R, which is an open question worth chasing.</p></div>
+</section>
+
+<section id="s4">
+<h2><span class="num">04</span>The ideal mirror <span class="chip done">complete</span></h2>
+<p class="lede">Before asking what errors cost, establish what a perfect stack does and
+understand why it does it.</p>
+
+<figure>
+  <img src="fig/01_spectrum.png" alt="Reflectance versus wavelength for the ideal 40-period Mo/Si stack, peaking at 0.73 near 13.5 nm with a full width at half maximum of 0.635 nm.">
+  <figcaption><b>Figure 4.1.</b> The resonance is narrow — 0.635 nm wide on a 13.5 nm
+  carrier, under 5%. Every mirror in the train has to land inside it.</figcaption>
+</figure>
+
+<h3>The default period was off resonance</h3>
+<p>The first thing the study found was not physics. The stack builder defaulted to a period
+of 6.990 nm, taken from the corrected Bragg estimate. But that estimate is itself about 0.8%
+high, so the default stack peaked at <strong>13.570 nm — 70 pm off target</strong>. Tuning
+numerically gives 6.951 nm.</p>
+
+<p>Seventy picometres sounds like nothing. It is 11% of the bandwidth, and in a train of
+eleven mirrors that all have to agree, a systematic 70 pm offset is a real de-tuning. The
+study now tunes explicitly and reports both values. On the tuned 50-period stack the targets
+reproduce cleanly: <strong>R<sub>peak</sub>&nbsp;=&nbsp;0.7370</strong>,
+&lambda;<sub>peak</sub>&nbsp;=&nbsp;13.4995 nm, FWHM&nbsp;=&nbsp;0.6056 nm.</p>
+
+<div class="note open"><span class="lab">Decision to make</span>
+<p>Change the library default to the on-resonance value, or keep the analytic estimate and
+document it? There is a real argument for keeping it: the gap between the estimate and the
+truth <em>is</em> one of this section's results, and a tuned default would bury it.</p></div>
+
+<figure>
+  <img src="fig/01_R_vs_N.png" alt="Peak reflectance rising steeply with period count and saturating above about forty periods.">
+  <figcaption><b>Figure 4.2.</b> Saturation at N&nbsp;=&nbsp;42 for 99% of the limiting
+  reflectance — 294 nm of stack against Mo's 167 nm attenuation length.</figcaption>
+</figure>
+
+<h3>Why the Mo fraction is 0.4 and not 0.5</h3>
+<p>The optimum Mo fraction comes out at <strong>&gamma;&nbsp;=&nbsp;0.413</strong>, and a
+naive 50/50 split costs about 0.011 in reflectance. Two effects compete. More Mo means more
+scattering contrast per interface, which raises reflectance. More Mo also means more
+absorption, which lowers it. The optimum sits where those balance.</p>
+
+<p>But the curve doesn't explain <em>why</em> the balance lands below one half — the field
+does. Figure 4.4 plots the standing wave for three values of &gamma; with the Mo layers
+shaded. The stack arranges its own standing wave so that field <em>minima</em> fall inside the
+absorbing Mo layers. Thinning Mo below half the period lets that arrangement improve, because
+a thinner absorber fits more comfortably inside a node.</p>
+
+<p>The numbers make it concrete. Mean |E|² inside Mo relative to Si falls from 1.28 at
+&gamma;&nbsp;=&nbsp;0.3, through 0.87 at 0.4, to 0.60 at 0.5. At the same time total
+absorption drops from 0.312 to 0.270 and then rises again to 0.274. The field is being pushed
+out of the absorber as &gamma; grows — but past the optimum there is simply so much more
+absorber that the geometry stops paying for itself. It does not run away to
+&gamma;&nbsp;&rarr;&nbsp;0 because that destroys the scattering contrast that makes the
+mirror work at all.</p>
+
+<figure>
+  <img src="fig/01_R_vs_gamma.png" alt="Peak reflectance against Mo fraction, a broad maximum at 0.413 with the naive 0.5 split marked to its right.">
+  <figcaption><b>Figure 4.3.</b> The optimum is broad — a 0.02 error in &gamma; costs almost
+  nothing, which is a far gentler tolerance than the period itself.</figcaption>
+</figure>
+
+<figure>
+  <img src="fig/01_standing_wave.png" alt="Standing wave intensity against depth for three Mo fractions, with molybdenum layers shaded, showing antinodes shifting relative to the absorbing layers.">
+  <figcaption><b>Figure 4.4.</b> Where the argument actually lives. The shaded bands are the
+  Mo layers; the mirror works by keeping field out of them.</figcaption>
+</figure>
+
+<h3>Why the corrected Bragg formula is still wrong</h3>
+<p>The naive condition &lambda;&nbsp;=&nbsp;2d&nbsp;cos&theta; gives 6.787 nm. Correcting for
+the stack's mean refractive index gives 7.007 nm — larger, which catches people out, and
+correctly so: because &lang;n&rang;&nbsp;&lt;&nbsp;1 in the EUV, the wave travels
+<em>faster</em> inside the stack than in vacuum, so a thicker period is needed for the same
+round-trip phase. The numerically true value is 6.951 nm. The correction fixes most of the
+error and leaves <strong>56 pm</strong>, or 0.8%.</p>
+
+<p>The residual is there because the mean-index formula treats the period as a single uniform
+medium with one averaged index. A real period is two materials with very different &delta;,
+and the wave does not experience their average — it experiences each in turn, with the
+reflection at each interface weighted by where the standing wave puts its energy. Averaging
+the index throws that away. For context, 56 pm is several times the per-layer thickness
+control a sputtering tool is expected to hold, so this is not a correction you can ignore.</p>
+</section>
+
+<section id="s5">
+<h2><span class="num">05</span>What process errors actually cost <span class="chip done">complete</span></h2>
+<p class="lede">Five error classes, one conclusion: what matters is not how big your errors
+are but how they are correlated.</p>
+
+<h3>The budget, before any simulation</h3>
+<p>A thickness error &delta;z mistimes the round trip by
+&Delta;&phi;&nbsp;=&nbsp;4&pi;&nbsp;cos&theta;&nbsp;&delta;z/&lambda;, which at 6&deg; is
+0.926 rad per nanometre. If per-layer errors are independent the phase errors random-walk,
+and the summed amplitude is suppressed by exp(&minus;&lang;&Delta;&phi;²&rang;/2). Setting
+that to a 1% amplitude loss gives a tolerance of <strong>153 pm r.m.s. per layer</strong>.
+Tens of picometres is where the real spec sits — this is an atomic-layer-control problem,
+and the number falls out of one line of algebra.</p>
+
+<h3>Two kinds of failure, not one</h3>
+<div class="tw"><table>
+<thead><tr><th class="w">Error class</th><th>Magnitude</th><th class="n">&Delta;R<sub>peak</sub></th><th class="n">&Delta;&lambda; / pm</th><th class="w">Character</th></tr></thead>
+<tbody>
+<tr><td class="w">Random (white)</td><td>&sigma; = 100 pm</td><td class="n">&minus;0.0117</td><td class="n">+61</td><td class="w">Destroys reflectance</td></tr>
+<tr><td class="w">Correlated, L = 5</td><td>&sigma; = 100 pm</td><td class="n">&minus;0.0768</td><td class="n">&minus;191</td><td class="w">Destroys reflectance, badly</td></tr>
+<tr><td class="w">Drift, bottom to top</td><td>2.0%</td><td class="n">&minus;0.0052</td><td class="n">+160</td><td class="w">Mixed</td></tr>
+<tr><td class="w">Uniform scale</td><td>1.0%</td><td class="n">&minus;0.0008</td><td class="n">+126</td><td class="w">Pure de-tuning</td></tr>
+</tbody></table></div>
+
+<p>Uniform scale barely touches reflectance but moves the centre wavelength a long way. It is
+a <em>tuning</em> error: the stack is still an excellent mirror, just for the wrong colour,
+and it is correctable by changing the recipe. Random and correlated errors destroy
+reflectance outright, and nothing recovers that. Different failures, different process
+responses — which is the whole point of separating them.</p>
+
+<h3>The result worth reporting</h3>
+<p>At matched r.m.s. of 50 pm per layer, white noise costs 0.0008 in median reflectance.
+Correlated noise with a correlation length of ten layers costs 0.0049 — a
+<strong>6.4&times; penalty</strong>, and 8.3&times; at the fifth percentile, which is where
+yield lives. Same tool, same error magnitude, very different mirror. White errors partially
+cancel between layers; correlated ones accumulate.</p>
+
+<div class="note find"><span class="lab">Finding — the penalty is not monotonic</span>
+<p>Push the correlation length further and the damage <em>decreases</em>: 0.0049 at L = 10,
+0.0042 at L = 20, 0.0034 at L = 40. That is not noise in the Monte Carlo. As the correlation
+length approaches the stack depth, the error stops being a random walk and becomes a uniform
+scale error — which the table above shows is a harmless tuning error. The centre-wavelength
+spread confirms it, growing monotonically from 27 pm (white) to 152 pm (L = 40) while
+reflectance recovers.</p>
+<p>So the dangerous regime is rate wander over a few to a few tens of layers: fast enough not
+to be a calibration offset, slow enough not to average out. <strong>The process spec belongs
+on the mid-frequency band of the rate signal</strong>, not on its instantaneous scatter and
+not on its long-term drift.</p></div>
+
+<figure>
+  <img src="fig/02_correlated_vs_white.png" alt="Median peak reflectance against correlation length on a log axis, dipping to a minimum near ten layers then recovering, with the white-noise level marked as a flat dashed line well above it.">
+  <figcaption><b>Figure 5.1.</b> The dip is the result. Both axes describe the same 50 pm
+  r.m.s. error; only its correlation differs.</figcaption>
+</figure>
+
+<figure>
+  <img src="fig/02_yield_distribution.png" alt="Two overlaid histograms of peak reflectance over 300 trials; the white-noise distribution is narrow and close to the error-free value, the correlated one is broad with a long low tail.">
+  <figcaption><b>Figure 5.2.</b> Yield lives in the tail. The means differ modestly; the
+  fifth percentiles differ by a factor of eight.</figcaption>
+</figure>
+
+<h3>Does the hand calculation hold up?</h3>
+<p>Comparing the analytic budget against Monte Carlo across &sigma; from 10 to 80 pm, the
+predicted loss is consistently about 1.5&times; the simulated loss — agreement to a factor
+under two, which is what this kind of estimate is worth. The discrepancy has a cause worth
+stating: the analytic form weights every layer equally, but the real stack is field-weighted.
+An error near the top, where |E|² is large, matters far more than the same error near the
+bottom, where the field has decayed. The exponential knows nothing about that.</p>
+
+<h3>Across the blank</h3>
+<p>A lateral deposition-rate gradient of 10<sup>&minus;5</sup> per mm across a 152 mm blank
+produces a centre-wavelength variation of about 200 pm edge to edge — roughly a third of the
+bandwidth. Peak reflectance is untouched everywhere on the blank; it is uniformity that
+fails. This is the uniformity specification in disguise, and it matters because the field has
+to match every other mirror in the train simultaneously.</p>
+</section>
+
+<section id="s6">
+<h2><span class="num">06</span>Interfaces: three models, three answers <span class="chip done">complete</span></h2>
+<p class="lede">Roughness, graded interdiffusion and an explicit silicide layer all "widen
+the interface" by the same nominal amount, and then disagree.</p>
+
+<div class="tw"><table>
+<thead><tr><th class="n">Width / nm</th><th class="n">Névot-Croce</th><th class="n">Debye-Waller</th><th class="n">MoSi<sub>2</sub> layer</th><th class="n">Gap</th></tr></thead>
+<tbody>
+<tr><td class="n">0.2</td><td class="n">0.7256</td><td class="n">0.7255</td><td class="n">0.7262</td><td class="n">0.0007</td></tr>
+<tr><td class="n">0.6</td><td class="n">0.6857</td><td class="n">0.6850</td><td class="n">0.7106</td><td class="n">0.0250</td></tr>
+<tr><td class="n">1.0</td><td class="n">0.5902</td><td class="n">0.5886</td><td class="n">0.6826</td><td class="n">0.0925</td></tr>
+<tr><td class="n">1.2</td><td class="n">0.5135</td><td class="n">0.5117</td><td class="n">0.6625</td><td class="n">0.1490</td></tr>
+</tbody></table></div>
+
+<p>At 1 nm the roughness models and the explicit silicide differ by 0.09 in peak reflectance
+— larger than the entire thickness-error budget from section 5. Choosing the wrong one is a
+bigger mistake than anything the deposition tool is likely to do.</p>
+
+<p>They differ because they describe different physics. <strong>Névot-Croce</strong> models
+true lateral height variation, and the light it removes is <em>scattered</em> — it leaves the
+specular beam and becomes flare. <strong>Debye-Waller</strong> models a graded index with no
+lateral structure. An <strong>explicit MoSi<sub>2</sub> layer</strong> is a real chemical
+phase with its own &delta; and &beta;, and the light it removes is <em>absorbed</em>. Only the
+silicide model conserves energy, which section 3's balance confirms directly: the silicide
+stack closes to 1.000000 while the roughness models run a deficit.</p>
+
+<figure>
+  <img src="fig/03_interface_models.png" alt="Peak reflectance against interface width for three models; they agree near zero width and diverge sharply beyond 0.6 nm, with the silicide model falling much more slowly.">
+  <figcaption><b>Figure 6.1.</b> Agreement near zero is not evidence the models are
+  interchangeable — it is just where every model agrees.</figcaption>
+</figure>
+
+<h3>Where the silicide sits matters, not just how much</h3>
+<p>Modelling the reported asymmetry between the two interface types gives a result worth
+keeping. Compare a stack with 0.5 nm on one interface and 1.0 nm on the other
+(R&nbsp;=&nbsp;0.6962 or 0.7035 depending which way round) against a symmetric 0.75/0.75 nm
+stack with exactly the same total silicide (R&nbsp;=&nbsp;0.7018). They are not equal. The
+standing wave is not uniform across the period, so the same material budget placed
+differently gives a different mirror.</p>
+
+<div class="note cite"><span class="lab">Needs a citation</span>
+<p>Si-on-Mo is consistently reported wider than Mo-on-Si, and the 0.5 / 1.0 nm figures used
+here are the commonly quoted ones — but they are not yet sourced, and the <em>reason</em> for
+the asymmetry needs to be explained in section 2, not assumed here.</p></div>
+
+<h3>The barrier trade</h3>
+<p>A B<sub>4</sub>C diffusion barrier buys interface sharpness and costs absorption, so there
+should be an optimum thickness. There is, and it is well short of what you might guess.</p>
+
+<div class="note assume"><span class="lab">Assumption — and a modelling trap</span>
+<p>The obvious construction is wrong. Inserting B<sub>4</sub>C makes every interface Mo|B<sub>4</sub>C
+or B<sub>4</sub>C|Si, so the interdiffusion helper finds no Mo|Si pairs and silently does
+nothing — the barrier then appears perfect at any thickness. Residual mixing is modelled here
+as roughness instead, &sigma;(t)&nbsp;=&nbsp;&sigma;<sub>0</sub>(1&nbsp;&minus;&nbsp;t/t<sub>block</sub>),
+with &sigma;<sub>0</sub>&nbsp;=&nbsp;0.5 nm and t<sub>block</sub>&nbsp;=&nbsp;0.6 nm.
+<strong>Both are assumed, not measured.</strong> The existence of an interior optimum is
+robust to both; its position is not.</p></div>
+
+<p>With no barrier, R&nbsp;=&nbsp;0.700. The optimum sits at <strong>0.30 nm per interface</strong>
+giving R&nbsp;=&nbsp;0.713. A barrier thick enough to block interdiffusion completely
+(0.6 nm) gives R&nbsp;=&nbsp;0.701 — <em>no better than having no barrier at all</em>. Past
+the optimum you are paying absorption for sharpness you have already bought.</p>
+
+<figure>
+  <img src="fig/03_barrier_tradeoff.png" alt="Peak reflectance against barrier thickness, rising to a maximum near 0.3 nm then falling back below the starting value, with the full-blocking thickness marked.">
+  <figcaption><b>Figure 6.2.</b> A genuine engineering trade with an interior optimum.
+  Everything right of the dotted line buys nothing and costs absorption.</figcaption>
+</figure>
+</section>
+
+<section id="s7">
+<h2><span class="num">07</span>How a substrate defect reaches the surface <span class="chip done">complete</span></h2>
+<p class="lede">A bump on the substrate does not simply copy itself upward. Each deposited
+layer both replicates what is beneath it and relaxes.</p>
+
+<p>The growth model attenuates each spatial-frequency component of the surface by
+exp(&minus;&nu;k<sup>m</sup>&tau;) per increment of deposition. Narrow defects get buried;
+wide ones come through untouched. Everything then turns on <em>m</em>, and that exponent
+turned out to be the least examined number in the project.</p>
+
+<div class="note find"><span class="lab">Finding — the exponent was asserted, not sourced</span>
+<p>The code used <strong>m = 4</strong> (Mullins surface diffusion), justified in its own
+docstring by appeal to adatom mobility, with no citation. Stearns (1992) — the one paper the
+module names — relaxes with an isotropic <em>diffusion</em> term, &part;f/&part;t = &nu;&nabla;²f,
+and gives both a per-interface Lorentzian 1/(1+4&pi;²&nu;ts²) and a continuous-film limit
+exp(&minus;4&pi;²&nu;ts²). Both are in s², so <strong>m = 2</strong>. Since our
+k&nbsp;=&nbsp;2&pi;s, his law is exactly exp(&minus;&nu;k²&tau;) in our convention. The
+default is now m&nbsp;=&nbsp;2, with m&nbsp;=&nbsp;4 kept and documented.</p></div>
+
+<figure>
+  <img src="fig/04_replication_factor.png" alt="Fraction of a substrate feature surviving to the top surface against its lateral period on a log axis, rising from zero below 10 nm through a knee at 18 nm to full survival above about 60 nm, with the literature's critical width band shaded.">
+  <figcaption><b>Figure 7.1.</b> The replication-factor curve, and the single most quotable
+  output of the defect study. The shaded band is the critical defect width range reported in
+  the literature — note where it sits relative to the knee.</figcaption>
+</figure>
+
+<p>The curve converts a substrate-inspection specification into a surface amplitude. With a
+smoothing length of 7 nm and m&nbsp;=&nbsp;2, 10% of a feature survives at 29 nm lateral
+period, the 1/e knee falls at <strong>44 nm</strong>, and 90% survives by 136 nm. The knee is
+where the substrate polishing specification should sit, because polishing finer than that
+buys protection the growth process already provides for free.</p>
+
+<p>The analytic cross-check agrees exactly, for both exponents: the knee sits at
+(&tau;<sub>total</sub>/&tau;<sub>bilayer</sub>)<sup>1/m</sup> times the smoothing length —
+2.51&times; at m&nbsp;=&nbsp;4 giving 18 nm, and 6.32&times; at m&nbsp;=&nbsp;2 giving 44 nm.
+<strong>That factor of 2.5 is the whole disagreement</strong>, and it lands on either side of
+the critical band.</p>
+
+<div class="note assume"><span class="lab">Reversed — and now a bound, not a claim</span>
+<p>Draft 1 of this report said flatly that through-stack smoothing offers no protection
+across the critical band. That was an artefact of the unsourced m&nbsp;=&nbsp;4.</p>
+<p>At <strong>m = 4</strong> the knee (18 nm) sits <em>below</em> the 10–100 nm critical
+range, so defects arrive essentially intact — a 50 nm feature retains 98.5% of its amplitude.
+At <strong>m = 2</strong> the knee (44 nm) sits <em>inside</em> it, and the same feature
+arrives at 46%. Smoothing is either irrelevant or decisive depending on an exponent nobody
+has pinned down for sputtered Mo/Si. <strong>The honest position is a bound across both</strong>,
+and that is how section 12 prioritises the missing measurement.</p></div>
+
+<h3>Does defect shape matter?</h3>
+<p>Yes, but not in the direction a first guess suggests. Sweeping Gaussian bumps, spherical
+particle caps and flat-bottomed scratches from 5 to 100 nm wide, at m&nbsp;=&nbsp;2 the centre
+height surviving to the surface runs from 0.21 to 0.97 — so width matters continuously, and
+at 50 nm the <em>flat trench</em> keeps more of its centre depth (0.99) than the Gaussian
+(0.91). Sharp <em>edges</em> are smoothed hard, but a wide flat <em>bottom</em> is
+low-frequency content and survives — and it is the depth, not the edge, that sets the phase
+error which prints. The spherical particle is the most vulnerable at every width, having
+neither a flat bottom nor a Gaussian's concentrated low-k content.</p>
+
+<p>One measurement trap, because it is easy to misread these two sections against each other:
+<strong>FWHM is not lateral period</strong>. A Gaussian of FWHM <em>w</em> puts its spectral
+weight at lower k than a sinusoid of period <em>w</em>, so a 50 nm FWHM bump keeps 90% of its
+centre height while the replication curve reads 46% at 50 nm period. Both are correct; they
+measure different things. Quote the curve for specifications and the centre height for a
+specific defect.</p>
+
+<figure>
+  <img src="fig/04_defect_shapes.png" alt="Three defect profiles shown on the substrate and after growth through forty bilayers; all three survive at nearly full height, with slight edge ringing visible on the flat trench.">
+  <figcaption><b>Figure 7.2.</b> At 50 nm width the shapes separate modestly, with the flat
+  trench holding its centre depth best. The Gibbs overshoot visible under the sharper
+  m&nbsp;=&nbsp;4 filter is absent here: the gentler k² filter rounds the trench's edges
+  without ringing, so that artefact belonged to the filter, not the shape.</figcaption>
+</figure>
+
+<div class="note assume"><span class="lab">Assumption — the biggest one in the project</span>
+<p>Two parameters, not one, and they compound. The smoothing length
+<span class="num-i">L_s</span> = 7 nm is <strong>not calibrated</strong> and the knee scales
+linearly with it — 22, 44 or 89 nm for L<sub>s</sub> of 3.5, 7 or 14 nm at
+m&nbsp;=&nbsp;2. The exponent multiplies that by a further 2.5&times;.</p>
+<p>Stearns fixes the <em>form</em> of the law but sweeps &nu; as a free parameter rather than
+fitting it to Mo/Si, so the magnitude is still open. <strong>A fitted &nu; or L<sub>s</sub>
+against measured Mo/Si power-spectral-density data remains the single highest-value missing
+number in the project.</strong> One external figure is now available to check against:
+Windt (1994) specifies rms substrate roughness below 1 Å over spatial wavelengths from 10 nm
+to 1 µm — a band our knee sits inside either way.</p></div>
+
+<figure>
+  <img src="fig/04_smoothing_sensitivity.png" alt="Three replication curves for smoothing lengths of 3.5, 7 and 14 nm, shifting bodily along the period axis by the same factor.">
+  <figcaption><b>Figure 7.3.</b> Both uncalibrated choices, together. Solid curves are
+  Stearns' m&nbsp;=&nbsp;2, dashed are Mullins m&nbsp;=&nbsp;4; colour is L<sub>s</sub>. This
+  spread is why section 7's conclusions are bounds.</figcaption>
+</figure>
+</section>
+
+<section id="s8">
+<h2><span class="num">08</span>Does it print? <span class="chip done">complete</span></h2>
+<p class="lede">The gate deliverable — and the section where the project's most defensible
+result is an admission about its own validity.</p>
+
+<h3>One line of algebra explains the whole problem</h3>
+<p>A displacement h of the top surface adds a round-trip phase of
+4&pi;h&nbsp;cos&theta;/&lambda;. At 6&deg; that is 53&deg; of phase for a <em>single
+nanometre</em> of bump, and a full &pi; needs only 3.39 nm. The simulation reproduces the
+analytic value exactly (53.0&deg; against 53.0&deg;). This is the one-line answer to why a
+nanometre of substrate roughness is an industrial crisis.</p>
+
+<h3>Best focus will lie to you</h3>
+<p>A pure phase perturbation produces almost no intensity change at best focus, because
+|re<sup>i&phi;</sup>|²&nbsp;=&nbsp;|r|². Run a 1 nm, 50 nm-wide defect through the imaging
+model at best focus and you get a 7.7% intensity dip. Run the same defect 100 nm out of focus
+and you get <strong>52%</strong>.</p>
+
+<div class="tw"><table>
+<thead><tr><th class="n">Defocus / nm</th><th class="n">&minus;100</th><th class="n">&minus;50</th><th class="n">0</th><th class="n">+50</th><th class="n">+100</th></tr></thead>
+<tbody><tr><td class="n">CD change / %</td><td class="n">37.8</td><td class="n">27.0</td><td class="n">7.7</td><td class="n">37.6</td><td class="n">52.4</td></tr></tbody>
+</table></div>
+
+<p>Reporting only the best-focus number would have called this defect nearly harmless. The
+signature is also asymmetric about focus, which is a diagnostic in its own right. The rule
+that follows is simple: <strong>always report a through-focus series</strong>, and treat wide
+smooth phase errors as a placement and overlay problem rather than an intensity problem.</p>
+
+<figure>
+  <img src="fig/05_through_focus.png" alt="Left, aerial image intensity profiles at three defocus values showing a shallow dip at best focus deepening markedly out of focus; right, CD change against defocus rising steeply either side of focus with the ten percent threshold marked.">
+  <figcaption><b>Figure 8.1.</b> The same defect, imaged at three focus settings. The
+  best-focus curve is the one that would get it passed.</figcaption>
+</figure>
+
+<h3>Phase, not amplitude</h3>
+<p>A defect perturbs the reflected field two ways: it de-tunes local layer thicknesses, which
+changes |r|, and it lifts the whole column, which changes arg(r). Separating them gives an
+unusually clean answer. With the phase flattened and only |r| retained, the predicted CD
+change is <strong>exactly zero</strong> at every focus setting. With |r| flattened and only
+the phase retained, the full result is recovered.</p>
+
+<p>The reason is in section 7: a smoothly replicated defect barely changes any local layer
+thickness, because every interface moves up together. It shifts the whole column. That is
+precisely what makes these phase defects — and why they are both hard to detect and
+impossible to repair by removing material, since the material you would need to remove is
+buried under forty bilayers.</p>
+
+<div class="note open"><span class="lab">Worth a follow-up</span>
+<p>The amplitude mechanism being <em>exactly</em> zero is a consequence of full replication.
+For a narrow defect that only partially replicates, interfaces no longer move together,
+layer thicknesses genuinely change, and the amplitude mechanism should switch on. Running
+the same split at 10–20 nm widths would show where the crossover is.</p></div>
+
+<h3>The printability map, and its validity boundary</h3>
+<figure>
+  <img src="fig/05_printability_map.png" alt="Heat map of worst-case CD change over defect height and width, with a ten percent contour in the lower left, a dashed vertical line at 125 nm marking the columnar model's validity limit, and a dotted box marking the literature's critical regime entirely to the left of that line.">
+  <figcaption><b>Figure 8.2.</b> Worst-case CD change over defocus &plusmn;100 nm. The dashed
+  line is the model's validity boundary; the dotted box is the critical defect regime
+  reported in the literature. They do not overlap.</figcaption>
+</figure>
+
+<div class="note find"><span class="lab">Finding — the central result of this project</span>
+<p>The columnar approximation treats each lateral position as an independent 1-D stack. It
+requires the defect to be wide compared with both the wavelength (13.5 nm) and the depth light
+penetrates into the stack (~125 nm). The critical regime reported in the literature is
+0.5–1.5 nm tall and <strong>10–100 nm wide</strong>.</p>
+<p>So the entire critical regime is narrower than the penetration depth. <strong>The defects
+that matter most are exactly the ones this model handles worst.</strong> Within that box it
+predicts worst-case CD changes from 6% to 81%, and none of those numbers are quantitative.</p></div>
+
+<div class="note find"><span class="lab">Finding — printability is robust to the exponent</span>
+<p>Section 7's reversal might look as though it undermines this section too. It does not, and
+the reason is worth stating rather than hedging. Worst-case CD change at 50 nm FWHM differs by
+<strong>under 3%</strong> between m&nbsp;=&nbsp;2 and m&nbsp;=&nbsp;4 (26.8 vs 27.8 at
+h&nbsp;=&nbsp;0.5 nm; 73.7 vs 75.9 at h&nbsp;=&nbsp;1.5 nm). Two causes compound favourably: a
+Gaussian of that FWHM sits at low k where <em>both</em> exponents are gentle, so the surviving
+centre height differs by only ~10%; and CD change is sub-linear in height, so a 10% height
+change costs ~2% of CD.</p>
+<p>So one uncalibrated parameter feeds two conclusions with very different sensitivity to it —
+the <strong>substrate polishing spec</strong> (section 7) is a bound, while
+<strong>printability across 10–100 nm</strong> can be stated as a value. Say which is which
+instead of hedging both equally.</p></div>
+
+<p>That is not a reason to throw the model away, and it is worth being precise about what
+survives. The error has a known direction: forbidding light from moving laterally inside the
+stack over-sharpens the perturbation, so the near field is overstated. The pupil then
+low-passes it, which partially masks the error — the aerial-image number is less wrong than
+the near-field one, but neither is quantitative below 100 nm.</p>
+
+<p>What this study <em>can</em> support: the scaling with defect height, the dominance of the
+phase mechanism, the through-focus behaviour, and the shape of the boundary between printing
+and non-printing defects. What it <em>cannot</em> support: a quantitative CD number for a
+sub-100 nm defect. A single rigorous spot-check with RCWA or FDTD would convert the whole
+section from qualitative to calibrated, and it remains the highest-value addition available.</p>
+
+<div class="note cite"><span class="lab">Needs a citation</span>
+<p>The 10% CD-change threshold used to draw the contour is a convention, not a physical
+constant. It needs a source, and the map needs redrawing if the project adopts a different
+one.</p></div>
+</section>
+
+<section id="s9">
+<h2><span class="num">09</span>Prevent, inspect, or repair <span class="chip part">partial</span></h2>
+<p class="lede">The framework is built and the physics argument is ready; the survey of
+inspection tools is not.</p>
+
+<p>The decision framework has three axes, and the project's own simulations populate one of
+them. <strong>Detectability</strong>: can any available tool see it? <strong>Printability</strong>:
+does it matter — section 8's map sets this boundary. <strong>Repairability</strong>: can
+anything be done afterwards?</p>
+
+<div class="tw"><table>
+<thead><tr><th></th><th class="w">Printable</th><th class="w">Not printable</th></tr></thead>
+<tbody>
+<tr><td><b>Detectable</b></td><td class="w">Repair if possible; otherwise mitigate by pattern placement, or scrap.</td><td class="w">The false-alarm quadrant. Over-tight specs cost yield for nothing.</td></tr>
+<tr><td><b>Not detectable</b></td><td class="w"><b>The dangerous quadrant.</b> The reason actinic inspection exists.</td><td class="w">Harmless, and correctly ignored.</td></tr>
+</tbody></table></div>
+
+<h3>Why non-actinic inspection fails — a sharper argument than expected</h3>
+<p>The intuitive claim is that DUV light cannot see buried phase defects. The literature
+supports something more specific and more damning. Seki and co-workers inspected the same
+defects at 13.5, 193, 257, 365, 488 and 532 nm, and found that <em>each wavelength detected
+defects the others missed</em> — and that some defects visible only at the longer wavelengths
+were printable. Longer wavelengths penetrate deeper into the multilayer, but that extra
+penetration does not convert into better detection.</p>
+
+<p>So the defensible statement is not "DUV cannot see phase defects". It is that <strong>the
+mapping from measured signal to printed consequence is tool-dependent and non-monotonic</strong>
+— a non-actinic tool mis-<em>ranks</em> defects rather than simply missing them. That is a
+harder problem, because a mis-ranking is invisible to the person reading the inspection
+report.</p>
+
+<h3>What this project contributes to the repair question</h3>
+<p>Section 8's result that the defect signature is almost purely a phase effect has a direct
+consequence. A buried phase defect cannot be repaired, because the thing you would have to
+change is under 278 nm of multilayer. The practical responses are compensation (modifying a
+nearby absorber edge to cancel the imaging effect), avoidance (placing the pattern so the
+defect falls under an absorber line), and prevention. Absorber-pattern defects, by contrast,
+are on the surface and are routinely repaired.</p>
+
+<p>Any framework that implies a repair exists for every defect class has got this backwards,
+and the asymmetry should be explicit.</p>
+
+<div class="placeholder"><span class="lab">Placeholder — needs sources and one simulation</span>
+<ul>
+  <li><strong>The inspection-mode table.</strong> For actinic blank inspection, actinic
+  patterned-mask imaging, at-wavelength reflectometry, DUV, e-beam and AFM: what physical
+  quantity each measures, its sensitivity, its throughput, and what it is blind to.</li>
+  <li><strong>Phase-contrast inspection.</strong> Zernike phase contrast converts a phase
+  object into an intensity signal by shifting the pupil background by &plusmn;90&deg;. We can
+  already explain from section 8 why a phase object vanishes in bright field at best focus;
+  the SNR gain it buys needs writing up.</li>
+  <li><strong>Signal-to-noise, not sensitivity.</strong> Detection is signal against speckle
+  plus camera plus shot noise. A sensitivity figure with no noise floor is not a
+  specification. The reported mask roughness of 77 pm r.m.s. sets that floor.</li>
+  <li><strong>Registration and coordinate transfer.</strong> Having found a 50 nm defect
+  somewhere on a 152 mm blank, how does its position reach the repair tool? A defect you
+  cannot relocate is one you can neither repair nor avoid.</li>
+  <li><strong>Pattern shift, computed rather than asserted.</strong> Everything modelled here
+  is a bare multilayer with no absorber. The claim that a defect can be hidden under an
+  absorber line cannot be supported by this project as it stands — it is currently
+  cited, not computed.</li>
+</ul>
+</div>
+</section>
+
+<section id="s10">
+<h2><span class="num">10</span>Experiment <span class="chip todo">proposal stage</span></h2>
+<p class="lede">Tool access is available but conditional on a written proposal, which makes
+the experiment plan a real deliverable rather than a write-up.</p>
+
+<p>The experiment's job is not to make an EUV mirror. It is to discipline the modelling
+machinery against data, and the highest-value option by a wide margin is the cheapest one.</p>
+
+<div class="placeholder"><span class="lab">Placeholder — proposal to be drafted</span>
+<p><strong>Primary ask: X-ray reflectometry of a single sputtered film.</strong> Deposit one
+Mo film, measure its XRR curve, and fit it with this project's own Parratt solver — XRR is
+the same model at 0.154 nm and grazing incidence. One measurement tests the optics, the
+density assumption and the roughness model simultaneously, against real data. It is also the
+only realistic route to closing rung 4 of the validation ladder.</p>
+<p><strong>Secondary: AFM of a substrate.</strong> A measured roughness power spectrum fed
+into the defect model replaces the synthetic Gaussian bump with a real surface, and would let
+section 7's conclusions be stated against something other than an assumed smoothing length.</p>
+<p>The proposal needs: hypothesis, measurable, instrument, uncertainty budget, and
+explicitly <em>what result would falsify the model</em>. That last item is what makes it a
+proposal rather than a request.</p>
+</div>
+
+<p>If access does not materialise, the honest substitute is a validation-against-literature
+section: compare computed R<sub>peak</sub>, FWHM and &lambda;<sub>peak</sub> against published
+measured Mo/Si curves and explain each discrepancy. That is a legitimate and respectable
+alternative, and considerably better than a token experiment.</p>
+</section>
+
+<section id="s11">
+<h2><span class="num">11</span>What this report cannot tell you</h2>
+<p class="lede">Collected in one place, because several conclusions above depend on them.</p>
+
+<ol class="body">
+<li><strong>The columnar approximation fails where the interesting defects are.</strong>
+Section 8's central finding. Printability numbers below 100 nm width are qualitative.</li>
+<li><strong>The growth law's magnitude is uncalibrated, though its form is now sourced.</strong>
+Stearns fixes the exponent (m&nbsp;=&nbsp;2) but sweeps &nu; freely, so L<sub>s</sub> remains a
+guess and section 7's polishing specification scales linearly with it. The exponent itself —
+m&nbsp;=&nbsp;2 against m&nbsp;=&nbsp;4 — is a decision still to be defended for sputtered
+Mo/Si, not an established fact.</li>
+<li><strong>Illumination is a single coherent plane wave.</strong> Real tools are partially
+coherent, which smooths through-focus behaviour and shifts the printability contour. The
+inspection numbers in the literature use a disk illumination inside an outer pupil — those
+are inspection-tool figures, not the scanner's.</li>
+<li><strong>Defects are one-dimensional.</strong> A real defect is a 2-D bump, and a circular
+bump diffracts differently from the infinite ridge modelled here.</li>
+<li><strong>No absorber anywhere in the model.</strong> So no pattern-shift result, no
+compensational repair, and no true mask-3D shadowing — shadowing is lateral light transport
+between columns, the one thing a columnar model structurally cannot represent.</li>
+<li><strong>Optical constants are atomic scattering factors.</strong> These are least
+reliable near an absorption edge, and 13.5 nm sits close to the Si L-edge. The predicted
+absolute reflectance carries that uncertainty.</li>
+<li><strong>Roughness removes light without saying where it goes.</strong> Partially
+addressed — section 3's deficit gives a total scattered fraction — but with no angular
+distribution, so it bounds flare rather than predicting it.</li>
+<li><strong>No thermal or lifetime modelling.</strong> 26% of the incident light is absorbed
+per bounce and nothing here says what that does over time.</li>
+</ol>
+</section>
+
+<section id="s12">
+<h2><span class="num">12</span>What happens next</h2>
+
+<h3>Literature needed, in priority order</h3>
+<ol class="body">
+<li><strong>A fitted &nu; or smoothing length for sputtered Mo/Si.</strong> Still the highest
+value on this list. Stearns (1992) now supplies the law's form but sweeps its magnitude as a
+free parameter, so section 7 stays a bound until a fitted value against measured Mo/Si
+power-spectral-density data exists.</li>
+<li><strong>Settle the exponent.</strong> m&nbsp;=&nbsp;2 (Stearns' linearized diffusion) or
+m&nbsp;=&nbsp;4 (Mullins surface diffusion) for the adatom energies of magnetron sputtering.
+A decision to make and defend, not to average — it moves the polishing spec by 2.5&times;.</li>
+<li><strong>A cited CD-change printability threshold.</strong> Section 8's contour is drawn
+at a convention.</li>
+<li><strong>Blank flatness, chucking and backside-coating specs</strong>, plus the SEVD
+conversion. Unblocks section 2.</li>
+<li><strong>Measured B<sub>4</sub>C barrier effectiveness</strong> and the no-barrier
+interface width. Turns section 6's optimum from a shape into a value. Windt (1992) and Rosen
+(1993) are now on disk and should cover the interface widths and the silicide growth.</li>
+</ol>
+
+<h3>Modelling, in order of value per unit effort</h3>
+<ol class="body">
+<li><strong>One rigorous RCWA or FDTD spot-check</strong> against the columnar model at a
+single defect geometry. Would convert section 8 from qualitative to calibrated, and is the
+single strongest addition available to this project.</li>
+<li><strong>Partial coherence</strong> — even a crude sum over a handful of illumination
+angles would show how far the printability contour moves.</li>
+<li><strong>An absorber pattern</strong>, so the pattern-shift mitigation in section 9 can be
+computed rather than cited.</li>
+<li><strong>The amplitude/phase crossover</strong> at narrow defect widths, per section 8.</li>
+</ol>
+
+<div class="note open"><span class="lab">Open questions worth an answer</span>
+<ul>
+<li>Névot-Croce and Debye-Waller give scatter estimates differing by 2&times; while nearly
+agreeing on reflectance. Which is the better flare bound, and why do they disagree about
+where the light goes?</li>
+<li>Does the N&nbsp;=&nbsp;42 saturation point agree with the Mo attenuation length once you
+account for the round trip and the fact that only the Mo fraction absorbs?</li>
+<li>Should the library's default period stay at the analytic estimate, or move to the tuned
+value?</li>
+<li>Stearns gives a per-interface <em>Lorentzian</em> replication factor as well as the
+exponential continuous-film limit. Applying the Lorentzian layer by layer is not the same
+model — is the difference material over 40 bilayers?</li>
+</ul>
+</div>
+</section>
+
+<section id="s13">
+<h2><span class="num">13</span>Reproducing everything here</h2>
+<p class="lede">Every number and figure in this report regenerates from five scripts. No
+figure is hand-made.</p>
+
+<div class="tw"><table>
+<thead><tr><th class="w">Script</th><th class="w">Produces</th><th>Section</th></tr></thead>
+<tbody>
+<tr><td class="w"><code>00_orientation.py</code></td><td class="w">Optical constants, attenuation lengths, the four orientation numbers</td><td>1</td></tr>
+<tr><td class="w"><code>01_ideal_stack.py</code></td><td class="w">Period tuning, spectrum, N and &gamma; sweeps, standing wave, Bragg residual</td><td>4</td></tr>
+<tr><td class="w"><code>02_thickness_errors.py</code></td><td class="w">Phase budget, sensitivity table, correlated-vs-white, lateral gradient</td><td>5</td></tr>
+<tr><td class="w"><code>03_interfaces.py</code></td><td class="w">Three interface models, the asymmetry, the B<sub>4</sub>C optimum</td><td>6</td></tr>
+<tr><td class="w"><code>04_defect_growth.py</code></td><td class="w">Replication curve, shape comparison, smoothing-length sensitivity</td><td>7</td></tr>
+<tr><td class="w"><code>05_defect_printability.py</code></td><td class="w">Analytic anchor, through-focus series, mechanism split, printability map</td><td>8</td></tr>
+</tbody></table></div>
+
+<p>Run them through the project's flake shell — <code>direnv exec . python studies/01_ideal_stack.py</code>
+— and run <code>pytest -q</code> first. There are 31 tests and each one exists because the
+matching bug is easy to write and hard to see; seven of them are the energy-conservation
+checks added in section 3.</p>
+
+<div class="note open"><span class="lab">A note on how this draft was produced</span>
+<p>This project's working agreement normally requires its documents to be scaffolds —
+headings and questions — with the analysis written by hand after predictions are recorded.
+That rule was deliberately set aside for this draft so a teammate could get up to speed, with
+the understanding that predictions get written against results rather than before them. The
+prediction log is still empty, and the gate questions in the project plan are still worth
+answering independently; the answers in sections 1, 4 and 5 are one reading, not the only
+one.</p></div>
+</section>
+
+<footer>
+<p>Draft 2 &middot; 23 November 2026 &middot; Mo/Si multilayer EUV mirrors, Nanomanufacturing
+Processes. Figures regenerate from <code>studies/</code>; sources and licence terms are
+indexed in <code>lit/INDEX.md</code>. Two of the cited sources restrict figure reproduction,
+so no published figure is reproduced here — every image above is computed from this
+project's own code.</p>
+</footer>
+
+</main>
+</div>
+</div>
