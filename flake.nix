@@ -16,6 +16,7 @@
         packages = with pkgs; [
           uv
           python311
+          poppler-utils # pdftotext, for scripts/lit_to_text.sh
         ];
 
         shellHook = ''
