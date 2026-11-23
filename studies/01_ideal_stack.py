@@ -13,11 +13,9 @@ yourself.
     direnv exec . python studies/01_ideal_stack.py
 """
 
-import textwrap
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
+from _fig import CAT, MUTED, finish
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -34,47 +32,12 @@ PERIOD_DEFAULT = 6.99       # nm, what periodic_mosi() uses if you say nothing
 GAMMA = 0.4
 NPER = 40                   # the industrial choice, used for the sweeps
 NPER_SPEC = 50              # PLAN.md states its R_peak/FWHM target for 50
+
+
 def cond(n=None, d=None, g=GAMMA):
     return (f"Mo/Si, d={d if d else PERIOD:.3f} nm, gamma={g}, "
             f"N={n if n else NPER}, no cap, lambda={LAMBDA_EUV_NM} nm, "
             f"AOI={AOI} deg from normal, {IFACE} interfaces")
-
-FIGDIR = Path(__file__).resolve().parent.parent / "results" / "figures"
-FIGDIR.mkdir(parents=True, exist_ok=True)
-
-# Categorical hues in FIXED slot order - never cycled, never reassigned by
-# rank. Validated for colour-vision deficiency (worst adjacent dE 9.2 deutan).
-# The aqua is below 3:1 against white, so every series is ALSO direct-labelled;
-# that is the required relief, not a nicety.
-CAT = ["#2a78d6", "#eb6834", "#1baf7a"]
-INK, MUTED = "#1a1a1a", "#6b6b6b"
-
-plt.rcParams.update({
-    "figure.dpi": 130, "savefig.dpi": 160, "savefig.bbox": "tight",
-    "font.size": 9, "axes.labelcolor": INK, "text.color": INK,
-    "axes.edgecolor": MUTED, "axes.linewidth": 0.8,
-    "xtick.color": MUTED, "ytick.color": MUTED,
-    "axes.grid": True, "grid.color": "#e3e3e0", "grid.linewidth": 0.6,
-    "axes.spines.top": False, "axes.spines.right": False,
-    "legend.frameon": False,
-})
-
-
-def finish(fig, ax, path, caption):
-    """One caption per figure, stating the conditions. A figure whose
-    conditions you cannot reconstruct in six weeks is not a result.
-
-    The caption is placed BELOW the figure box in figure coordinates and
-    hard-wrapped. Matplotlib's wrap=True wraps to the figure width but keeps
-    the anchor, so a long caption anchored inside the axes runs straight
-    across the data - which is exactly what it did before this was fixed.
-    """
-    ax.set_axisbelow(True)
-    fig.text(0.0, -0.01, textwrap.fill(caption, 96), fontsize=7, color=MUTED,
-             va="top", ha="left", transform=fig.transFigure)
-    fig.savefig(path)
-    plt.close(fig)
-    print(f"    wrote {path.relative_to(FIGDIR.parent.parent)}")
 
 
 line = "-" * 70
@@ -159,7 +122,7 @@ ax.annotate(f"$R_{{peak}}$ = {m['R_peak']:.4f}\nat {m['lam_peak_nm']:.3f} nm",
 ax.set_xlabel("wavelength / nm")
 ax.set_ylabel("reflectance $R$")
 ax.set_ylim(0, 0.8)
-finish(fig, ax, FIGDIR / "01_spectrum.png",
+finish(fig, ax, "01_spectrum.png",
        f"Specular reflectance of the ideal stack. {cond()}.")
 
 # ---------------------------------------------------------------------------
@@ -189,7 +152,7 @@ ax.annotate(f"99% of saturated $R$\nat N = {n99}", xy=(n99, 0.3),
 ax.set_xlabel("number of periods $N$")
 ax.set_ylabel("peak reflectance $R_{peak}$")
 ax.set_ylim(0, 0.8)
-finish(fig, ax, FIGDIR / "01_R_vs_N.png",
+finish(fig, ax, "01_R_vs_N.png",
        "Peak reflectance saturates once the stack is deeper than the light "
        f"penetrates. {cond(n='2-150')}.")
 
@@ -220,7 +183,7 @@ ax.annotate(rf"$\gamma_{{opt}}$ = {g_opt:.3f}", xy=(g_opt, Rg.max()),
             color=CAT[1], ha="center")
 ax.set_xlabel(r"Mo fraction of the period, $\gamma = d_{Mo}/d$")
 ax.set_ylabel("peak reflectance $R_{peak}$")
-finish(fig, ax, FIGDIR / "01_R_vs_gamma.png",
+finish(fig, ax, "01_R_vs_gamma.png",
        f"Peak reflectance vs Mo fraction. {cond(g='0.15-0.70')}.")
 
 # ---------------------------------------------------------------------------
@@ -262,7 +225,7 @@ ax.set_ylabel("$|E|^2$  (incident amplitude = 1)")
 ax.set_xlim(0, 6 * PERIOD)
 ax.margins(x=0.06)
 ax.legend(loc="upper right", fontsize=8, ncols=3, columnspacing=1.2)
-finish(fig, ax, FIGDIR / "01_standing_wave.png",
+finish(fig, ax, "01_standing_wave.png",
        "Standing wave in the top 6 periods at three Mo fractions. The "
        "argument for gamma_opt < 0.5 is visible here: compare where each "
        f"curve puts its antinodes relative to the shaded Mo layers (shaded bands are the Mo of the gamma = 0.4 stack). {cond(g='0.3/0.4/0.5')}.")

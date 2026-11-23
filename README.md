@@ -29,9 +29,15 @@ Updated at the end of each session so a new chat can orient itself.
 - **Tests:** 32 passing. Seven are the energy-conservation checks; one
   (`test_matches_attwood_measured_mo_si_mirror`) is the only anchor to
   measured data.
-- **Report:** `report/index.html`, published at
-  <https://claude.ai/artifact/SBUKHeTNwPV4Sqy69am1sK>. Refresh figures with
+- **Report:** two renditions of the same content, both built by
   `./scripts/build_report.sh`.
+  - `report/report.pdf` — LaTeX, 22 pp, the submission artefact. Source is
+    `report/report.tex`; build it alone with `cd report && latexmk -pdf report`.
+  - `report/index.html` — web rendition, also published at
+    <https://claude.ai/artifact/SBUKHeTNwPV4Sqy69am1sK>.
+  Figures live in `report/fig/` without their conditions baked in, because each
+  rendition captions them; `results/figures/` holds the captioned set for
+  standalone use.
 - **Literature:** 9 papers in `lit/`, indexed with verified citations and
   licence terms in `lit/INDEX.md`. The seven added 2026-11-23 are read only at
   abstract level plus a targeted read of Stearns — the bodies are still to be

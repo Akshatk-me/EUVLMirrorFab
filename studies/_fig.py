@@ -10,6 +10,7 @@ contrast on white, so any figure using three or more series must also carry a
 legend or direct labels - colour alone is never the only encoding.
 """
 
+import os
 import textwrap
 from pathlib import Path
 
@@ -21,7 +22,20 @@ CAT = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
 INK, MUTED, GRID = "#1a1a1a", "#6b6b6b", "#e3e3e0"
 SHADE = "#ebebe8"
 
-FIGDIR = Path(__file__).resolve().parent.parent / "results" / "figures"
+# Where figures land, and whether they carry their conditions baked in.
+#
+# A loose PNG needs its conditions on the image, or it becomes unreadable six
+# weeks later - that is the figure discipline in studies/README.md. A figure
+# placed in a LaTeX document does NOT, because \caption says the same thing
+# directly underneath, and the two collide. So the caption is switchable:
+#
+#   EUVML_FIGDIR=report/fig EUVML_FIG_CAPTION=0 python studies/01_...
+#
+# scripts/build_report.sh uses exactly that to produce the document set.
+FIGDIR = Path(os.environ.get(
+    "EUVML_FIGDIR",
+    Path(__file__).resolve().parent.parent / "results" / "figures"))
+EMBED_CAPTION = os.environ.get("EUVML_FIG_CAPTION", "1") != "0"
 FIGDIR.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
@@ -47,8 +61,9 @@ def finish(fig, ax, name, caption):
             a.set_axisbelow(True)
     else:
         ax.set_axisbelow(True)
-    fig.text(0.0, -0.01, textwrap.fill(caption, 100), fontsize=7, color=MUTED,
-             va="top", ha="left", transform=fig.transFigure)
+    if EMBED_CAPTION:
+        fig.text(0.0, -0.01, textwrap.fill(caption, 100), fontsize=7,
+                 color=MUTED, va="top", ha="left", transform=fig.transFigure)
     path = FIGDIR / name
     fig.savefig(path)
     plt.close(fig)
