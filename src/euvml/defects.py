@@ -28,19 +28,43 @@ component of the surface height is multiplied by
 
     a(k) = exp(-nu * k^m * tau)
 
-  * m = 4  : surface diffusion (Mullins). Dominant for the mobile adatoms in
-             magnetron sputtering at the energies used for Mo/Si. Smooths
-             short wavelengths ferociously - a k^4 law means halving the
-             lateral feature size increases the smoothing exponent 16-fold.
-  * m = 2  : viscous flow / evaporation-condensation, or an effective law for
-             ion-assisted smoothing.
+  * m = 2  : STEARNS' OWN CHOICE, and the one to default to. Stearns (1992)
+             Eq. (19) writes the relaxation as a linearized Langevin equation
+             with an isotropic DIFFUSION term, nu * grad^2 f - not grad^4.
+             His Eq. (52), the continuous-film limit, is
+                 T(s;t) = exp(-4 pi^2 nu t s^2) h_sub(s)
+             and since our k = 2 pi s, that is exactly exp(-nu k^2 tau) in the
+             convention used here. He also gives a per-interface replication
+             factor, Eq. (48), a(s) = 1 / (1 + 4 pi^2 nu t s^2) - a LORENTZIAN,
+             which is not the same as applying the exponential layer by layer.
+             Physically: viscous flow / evaporation-condensation, or an
+             effective law for ion-assisted smoothing.
+  * m = 4  : surface diffusion (Mullins). Plausible for mobile adatoms at
+             sputtering energies, and it WAS this module's default - but that
+             was never sourced, and it disagrees with Stearns, whom the module
+             cites. Smooths short wavelengths ferociously: halving the lateral
+             feature size raises the smoothing exponent 16-fold.
   * m = 1  : often used as an empirical fit to measured multilayer data.
 
-`nu` has units nm^(m-1) and must be *calibrated*, not guessed. Stearns et al.
-fit a relaxation length to measured Mo/Si multilayer PSDs; a convenient way
-to parameterise it for this project is by the "smoothing length" L_s - the
-lateral period at which one bilayer of growth attenuates the profile by 1/e.
-Use `nu_from_smoothing_length` and state the number you chose and why.
+THE EXPONENT IS NOT A DETAIL - IT MOVES THE HEADLINE RESULT
+-----------------------------------------------------------
+The through-stack knee scales as (tau_total/tau_bilayer)^(1/m) * L_s. For a
+40-bilayer stack that is 2.51x L_s at m=4 but 6.32x L_s at m=2. With
+L_s = 7 nm the knee moves from 18 nm to 44 nm, and the survival of a 50 nm
+defect drops from 0.985 to 0.457. At m=4 smoothing does not protect you across
+the 10-100 nm critical band; at m=2 it bites hard inside it. Report defect
+conclusions as bounds across both until the exponent is settled against
+measured Mo/Si PSD data.
+
+`nu` has units nm^(m-1) and must be *calibrated*, not guessed. In Stearns
+(1992) nu is swept as a free parameter (his Fig. 7), not fitted to Mo/Si, so
+that paper fixes the FORM of the law but not its magnitude - an absolute value
+for sputtered Mo/Si is still outstanding. A convenient way to parameterise it
+here is the "smoothing length" L_s, the lateral period at which one bilayer of
+growth attenuates the profile by 1/e. Note Stearns quotes the HALF-amplitude
+thickness instead, t = 1/(4 pi^2 nu s^2), so his convention differs from ours
+by ln 2. Use `nu_from_smoothing_length`, and state both the number and the
+exponent you chose.
 
 The same machinery generates *intrinsic* roughness if you add a random
 increment at each layer (`roughness_growth=...`), which reproduces the
