@@ -13,9 +13,10 @@ from euvml import materials as mt
 from euvml.constants import E_EUV_EV, LAMBDA_EUV_NM
 from euvml.stack import Layer, Stack, periodic_mosi, with_interdiffusion
 from euvml.tmm import (
-    Pol, amplitude, bilayer_mean_index, bragg_period_nm, field_profile,
+    InterfaceModel, Pol, amplitude, bilayer_mean_index, bragg_period_nm,
+    energy_balance, field_profile,
     mean_index,
-    peak_metrics, reflectance,
+    peak_metrics, reflectance, transmission_amplitude,
 )
 
 
@@ -194,17 +195,41 @@ def test_field_profile_decays_and_absorption_is_positive():
 
 
 def test_absorption_is_concentrated_in_mo():
-    """Integrated absorption density should be far higher in Mo than Si."""
+    """Absorption sits in Mo - but by LESS than the material ratio alone.
+
+    This test used to assert `mo > 3 * si` against a hardcoded 3. That
+    threshold was calibrated while `field_profile` was over-counting
+    absorption (it omitted Re(n) in eps'' = 2 n' n''), and the true ratio is
+    ~2.84, so the old form failed once the physics was fixed. Rather than
+    loosen the number, assert the two-sided mechanism, which is what the
+    result actually says:
+
+      upper bound - the per-volume absorption coefficient ratio,
+        (beta Re n)_Mo / (beta Re n)_Si ~= 3.25. The measured ratio must be
+        BELOW this, because the standing wave is deliberately arranged to put
+        less field in the absorbing layer. That is what gamma ~ 0.4 buys, and
+        it is the same physics as test_gamma_optimum_is_below_one_half.
+
+      lower bound - absorption is still firmly concentrated in Mo.
+
+    A ratio at or above the coefficient ratio would mean the field is not
+    being pushed out of the Mo, i.e. the standing wave is misplaced.
+    """
     st = periodic_mosi(40, cap=None, sigma_nm=0.0)
     z, I, A = field_profile(st, wavelength_nm=LAMBDA_EUV_NM, n_per_layer=24)
-    # rebuild the material label per sample point
     labels = []
     for l in st.layers:
         labels += [l.material.name] * 24
     labels = np.array(labels)
     mo = A[labels == "Mo"].mean()
     si = A[labels == "Si"].mean()
-    assert mo > 3 * si, (mo, si)
+
+    d_mo, b_mo = (v[0] for v in mt.MO.delta_beta(E_EUV_EV))
+    d_si, b_si = (v[0] for v in mt.SI.delta_beta(E_EUV_EV))
+    coeff_ratio = (b_mo * (1 - d_mo)) / (b_si * (1 - d_si))
+
+    assert mo / si > 2.5, (mo, si)
+    assert mo / si < coeff_ratio, (mo / si, coeff_ratio)
 
 
 def test_amplitude_profile_matches_scalar_amplitude():
@@ -218,3 +243,150 @@ def test_amplitude_profile_matches_scalar_amplitude():
         want = complex(amplitude(st.with_thicknesses(d[:, i]),
                                  wavelength_nm=LAMBDA_EUV_NM, aoi_deg=6.0))
         assert got[i] == pytest.approx(want, rel=1e-10)
+
+
+# --- energy conservation: rung 3 of the validation ladder -----------------
+#
+# These are the strongest tests in the file. R alone cannot distinguish a
+# correct solver from several plausible wrong ones, because almost any bug
+# still yields 0 <= R <= 1 with a peak near 13.5 nm. R + T + A = 1 is an
+# identity, and a broken solver has no reason to satisfy it.
+#
+# Both of the following caught real bugs when first written:
+#   * field_profile omitted the one-way propagator between layers, so the
+#     downward amplitude never decayed across a layer  -> total = 1.066
+#   * the absorbed power density omitted Re(n) in eps'' = 2 n' n''
+#                                                        -> total = 1.015
+# Keep them; they are cheap and they are load-bearing.
+
+
+class _Lossless:
+    """n = 1 - delta exactly, with beta = 0. Only for the R + T = 1 test."""
+
+    def __init__(self, delta):
+        self.delta = delta
+
+    def n(self, energy_ev):
+        e = np.atleast_1d(np.asarray(energy_ev, dtype=float))
+        return np.full(e.shape, 1.0 - self.delta, dtype=complex)
+
+
+def _lossless_like(stack):
+    import dataclasses
+    layers = [
+        dataclasses.replace(l, material=_Lossless(0.0762 if i % 2 == 0 else 0.001))
+        for i, l in enumerate(stack.layers)
+    ]
+    sub = dataclasses.replace(stack.substrate, material=_Lossless(0.02197))
+    return Stack(layers=layers, substrate=sub)
+
+
+@pytest.mark.parametrize("aoi", [0.0, 6.0, 20.0, 45.0])
+def test_energy_conservation_lossless_is_exact(aoi):
+    """With beta = 0 and sharp interfaces, R + T = 1 to round-off.
+
+    This isolates `amplitude` and `transmission_amplitude`: no fields, no
+    absorption bookkeeping. If this fails, nothing downstream matters.
+    """
+    st = _lossless_like(periodic_mosi(6, cap=None))
+    b = energy_balance(st, wavelength_nm=LAMBDA_EUV_NM, aoi_deg=aoi)
+    assert b["A"] == pytest.approx(0.0, abs=1e-12)
+    assert b["R"] + b["T"] == pytest.approx(1.0, abs=1e-10)
+
+
+@pytest.mark.parametrize("n_periods", [1, 2, 10, 40])
+def test_energy_conservation_absorbing_stack(n_periods):
+    """R + T + A = 1 for the real, absorbing stack with sharp interfaces.
+
+    This is the only real test of `field_profile`, whose field-matching
+    relation is derived in its comments but was wrong before this test
+    existed. The tolerance is set by the depth sampling of the absorption
+    integral, not by the physics - raise n_per_layer before suspecting the
+    solver.
+    """
+    st = periodic_mosi(n_periods, cap=None)
+    b = energy_balance(st, wavelength_nm=LAMBDA_EUV_NM, aoi_deg=6.0)
+    assert b["total"] == pytest.approx(1.0, abs=1e-6)
+    assert b["A"] > 0.0
+    assert 0.0 <= b["T"] <= 1.0
+
+
+@pytest.mark.parametrize("aoi", [0.0, 6.0, 20.0])
+def test_energy_conservation_holds_off_normal(aoi):
+    """The cos(theta_0) flux factor is easy to forget; at 20 deg it is 6%."""
+    b = energy_balance(periodic_mosi(40, cap=None),
+                       wavelength_nm=LAMBDA_EUV_NM, aoi_deg=aoi)
+    assert b["total"] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_capped_stack_also_conserves():
+    """The Ru cap is a different material with much higher beta - a good
+    check that nothing is hardcoded to a two-material period."""
+    b = energy_balance(periodic_mosi(40), wavelength_nm=LAMBDA_EUV_NM)
+    assert b["total"] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_rough_interfaces_lose_energy_from_the_specular_beam():
+    """Nevot-Croce and Debye-Waller do NOT conserve energy, by design.
+
+    They remove light from the specular beam without saying where it goes.
+    The deficit is the diffuse scatter - the flare that limits imaging
+    contrast - so the residual is a usable upper bound on scatter. This test
+    pins the SIGN and the fact that the model is flagged non-conserving, so
+    nobody later reads that residual as a bug.
+    """
+    st = periodic_mosi(40, sigma_nm=0.4)
+    sharp = energy_balance(st, interface=InterfaceModel.SHARP)
+    assert sharp["conserving"] is True
+    assert sharp["total"] == pytest.approx(1.0, abs=1e-5)
+
+    for model in (InterfaceModel.NEVOT_CROCE, InterfaceModel.DEBYE_WALLER):
+        rough = energy_balance(st, interface=model)
+        assert rough["conserving"] is False
+        # less specular reflectance than the sharp case ...
+        assert rough["R"] < sharp["R"]
+        # ... and the books no longer balance, in the direction of loss
+        assert rough["total"] < 1.0
+
+
+def test_transmission_falls_as_the_stack_thickens():
+    """Sanity: a thicker stack passes less light into the substrate."""
+    ts = [abs(transmission_amplitude(periodic_mosi(n, cap=None),
+                                     wavelength_nm=LAMBDA_EUV_NM)) ** 2
+          for n in (5, 10, 20, 40)]
+    assert all(a > b for a, b in zip(ts, ts[1:]))
+
+
+# --- rung 4: against a published MEASURED curve ---------------------------
+
+def test_matches_attwood_measured_mo_si_mirror():
+    """Validation-ladder rung 4, against a real measured mirror.
+
+    Attwood, *Soft X-Rays and Extreme Ultraviolet Radiation*, Fig. 4.6 and the
+    surrounding text: a 40-layer-pair Mo/Si mirror, d = 6.77 nm, gamma = 0.45,
+    at 5 deg from normal. Coated by Montcalm (LLNL), measured by Underwood and
+    Gullikson (LBNL). The book quotes:
+
+        measured peak reflectivity   66.5% at 13.2 nm
+        sharp-interface theory       74%
+        Debye-Waller sigma needed to reconcile the two   6.5 Angstrom
+
+    We reproduce all three to about a point of reflectance. The residual gap
+    on the sharp-interface figure is expected and is called out by Attwood
+    himself: density variations in the deposited layers and the accuracy of
+    the scattering factors near the Si L-edge account for differences of
+    order 2%. Our optical constants come from the CXRO tables at bulk density,
+    so this is exactly that discrepancy.
+
+    This test is the project's only anchor to measured data. If it drifts,
+    suspect the material densities before the solver.
+    """
+    kw = dict(aoi_deg=5.0)
+    st = periodic_mosi(40, period_nm=6.77, gamma=0.45, cap=None)
+    m = peak_metrics(st, interface="sharp", **kw)
+    assert m["R_peak"] == pytest.approx(0.74, abs=0.015)
+    assert m["lam_peak_nm"] == pytest.approx(13.2, abs=0.05)
+
+    rough = periodic_mosi(40, period_nm=6.77, gamma=0.45, cap=None, sigma_nm=0.65)
+    md = peak_metrics(rough, interface="debye-waller", **kw)
+    assert md["R_peak"] == pytest.approx(0.665, abs=0.015)

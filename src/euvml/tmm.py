@@ -285,6 +285,7 @@ def field_profile(
     wavelength_nm: float | None = LAMBDA_EUV_NM,
     aoi_deg: float = 6.0,
     pol: Pol | str = Pol.S,
+    interface: InterfaceModel | str = InterfaceModel.NEVOT_CROCE,
     n_per_layer: int = 12,
 ):
     """|E|^2 and absorbed power density vs depth, for a single wavelength.
@@ -324,7 +325,12 @@ def field_profile(
     # Pass 1 (bottom-up): rho_j = reflection amplitude looking down from just
     # below interface j-1, i.e. at the TOP of medium j. Store per medium.
     sigmas = [l.sigma_nm for l in stack.layers] + [stack.substrate.sigma_nm]
-    interface = InterfaceModel.NEVOT_CROCE
+    # This used to be hardcoded to NEVOT_CROCE with no way to override it,
+    # which made `field_profile` silently disagree with `amplitude` for any
+    # stack with sigma > 0 - and therefore broke energy_balance's books by
+    # ~1.2% on a sigma = 0.4 nm stack while blaming the physics. Default kept
+    # for backward compatibility; `energy_balance` always passes its own.
+    interface = InterfaceModel(interface)
 
     rho = np.zeros(N + 2, dtype=complex)   # rho[j] for medium j, j=0..N+1
     r_if = np.zeros(N + 1, dtype=complex)  # Fresnel r at interface j
@@ -342,29 +348,60 @@ def field_profile(
     # rho[j] as built is "looking down from medium j across interface j";
     # rho[0] is the stack reflectivity.
 
-    # Pass 2 (top-down): propagate the downward amplitude A_j at the top of
+    # Pass 2 (top-down): propagate the downward amplitude A_j at the TOP of
     # each medium. Incident A_0 = 1.
-    #   t_j = (1 + r_j) for s-pol in the kz formulation; in general
-    #   A_{j+1} = A_j (1 + rho_j) / (1 + r_j rho_{j+1} p_{j+1}) ... rather than
-    # chase algebra, use the standard relation
-    #   A_{j+1} = A_j * (1 + rho_j) / (1 + rho_{j+1} * p_{j+1})
-    # which follows from matching the total field at the interface.
+    #
+    # Derivation, because the earlier version of this comment waved at "the
+    # standard relation" and was wrong. Note carefully that A_j is referenced
+    # at the TOP of medium j, while rho[j] is referenced at its BOTTOM (that
+    # is what lets the field be written as A(e^{-ikz z} + rho[j] p e^{+ikz z})
+    # with p the round trip). So:
+    #
+    #   total field at the bottom of medium j
+    #     = A_j e^{-i kz_j d_j} + B_j e^{+i kz_j d_j},   B_j = A_j rho[j] p_j
+    #     = A_j e^{-i kz_j d_j} (1 + rho[j])
+    #
+    # Matching that to the total field at the top of medium j+1, which is
+    # A_{j+1}(1 + rho[j+1] p_{j+1}), gives
+    #
+    #   A_{j+1} = A_j * e^{-i kz_j d_j} * (1 + rho[j]) / (1 + rho[j+1] p_{j+1})
+    #                   ^^^^^^^^^^^^^^^
+    # and THAT one-way propagator is what was missing. Without it the
+    # downward amplitude never decays as it crosses a layer, so |E|^2 deep in
+    # the stack is far too large, the absorption integral over-counts, and
+    # R + T + A comes out at 1.066 instead of 1 for a 40-period stack.
+    # `test_energy_conservation_absorbing_stack` is the guard; it fails by
+    # ~7% if this factor is removed. For j = 1 the medium above is the
+    # ambient, which has no thickness, so the factor starts at 1.
     z_out, I_out, abs_out = [], [], []
     A = 1.0 + 0j
     z0 = 0.0
+    p_one_way_above = 1.0 + 0j
     for j in range(1, N + 1):
         d = ds[j - 1]
         p = np.exp(-2j * kzs[j] * d)
-        A = A * (1.0 + rho[j - 1]) / (1.0 + rho[j] * p)
+        A = A * p_one_way_above * (1.0 + rho[j - 1]) / (1.0 + rho[j] * p)
+        p_one_way_above = np.exp(-1j * kzs[j] * d)
         zz = np.linspace(0.0, d, max(2, n_per_layer))
         # Total field in medium j: down-going A e^{i kz z} plus up-going
         # A rho[j] p e^{-i kz z}, with z from the top of the medium.
         E = A * (np.exp(-1j * kzs[j] * zz) + rho[j] * p * np.exp(1j * kzs[j] * zz))
         I = np.abs(E) ** 2
         beta = -ns[j].imag
+        # Dissipated power density is (1/2) omega eps0 eps'' |E|^2, and for
+        # n = n' - i n'' the imaginary permittivity is eps'' = 2 n' n'', NOT
+        # 2 n''. So the local absorption coefficient carries a factor Re(n)
+        # = (1 - delta):
+        #
+        #     absorb = (4 pi beta / lambda) * Re(n) * |E|^2
+        #
+        # Dropping Re(n) over-counts absorption by delta, which is 7.6% in
+        # Mo - and Mo is where nearly all the absorption happens. On a
+        # 40-period stack that alone pushes R + T + A to 1.015. It is a small
+        # factor hiding in the one place the stack is least forgiving.
         z_out.append(z0 + zz)
         I_out.append(I)
-        abs_out.append(4 * np.pi * beta / lam[0] * I)
+        abs_out.append(4 * np.pi * beta * ns[j].real / lam[0] * I)
         z0 += d
 
     return (np.concatenate(z_out), np.concatenate(I_out), np.concatenate(abs_out))
@@ -471,3 +508,195 @@ def amplitude_profile(
         p = np.exp(-2j * kzs[j + 1] * d_local[j])
         rho = (r_if[j] + rho * p) / (1.0 + r_if[j] * rho * p)
     return rho
+
+
+# ---------------------------------------------------------------------------
+# Energy conservation - rung 3 of the validation ladder
+# ---------------------------------------------------------------------------
+#
+# WHY THIS EXISTS, AND WHAT IT IS ACTUALLY TESTING
+# ------------------------------------------------
+# `amplitude()` can be wrong in ways that still produce a plausible curve:
+# a flipped propagator sign, a mis-indexed layer, a wrong Fresnel branch.
+# R alone cannot catch those, because almost any bug still gives 0 <= R <= 1
+# with a peak near 13.5 nm. Energy conservation can, because R + T + A = 1 is
+# an identity that a broken solver has no reason to satisfy.
+#
+# Three distinct checks live here, and they test different things:
+#
+#   1. LOSSLESS, SHARP interfaces: R + T must equal 1 exactly (to round-off).
+#      This tests `amplitude` and `transmission_amplitude` only - no fields,
+#      no absorption bookkeeping. Run this one first; if it fails, nothing
+#      downstream is worth looking at.
+#
+#   2. ABSORBING, SHARP interfaces: R + T + A = 1, where A is obtained by
+#      integrating the absorbed power density from `field_profile`. This is
+#      the ONLY real test of `field_profile`, whose field-matching relation
+#      is asserted in its own comments but never derived. See AUDIT.md E.
+#      If check 1 passes and check 2 fails, the bug is in `field_profile`,
+#      not in the reflectance path.
+#
+#   3. ROUGH interfaces: R + T + A < 1 BY DESIGN, and the deficit is the
+#      point. Nevot-Croce and Debye-Waller remove light from the specular
+#      beam without saying where it goes; physically it goes into diffuse
+#      scatter, which is the flare that limits imaging contrast. So the
+#      residual from this function, run with a rough interface model, IS a
+#      first estimate of the scattered fraction - a number the project
+#      previously listed as a known gap. Quote it as an upper bound on
+#      scatter, not as a flare value: this model cannot tell you the angular
+#      distribution, only the total removed.
+#
+# A note on cos(theta), because it bit this implementation:
+# `field_profile` returns absorbed power per unit DEPTH for unit incident
+# field amplitude. The incident FLUX through a unit area of the surface
+# carries a factor cos(theta_0). So A = integral(absorb dz) / cos(theta_0).
+# At 6 deg that factor is 0.9945 - a 0.55% effect, which is 100x larger than
+# the round-off level this check should run at. Drop it and you will conclude
+# the solver is broken when it is not.
+
+
+def transmission_amplitude(
+    stack: Stack,
+    *,
+    energy_ev=None,
+    wavelength_nm=None,
+    aoi_deg: float = 6.0,
+    interface: InterfaceModel | str = InterfaceModel.SHARP,
+) -> complex:
+    """Complex amplitude transmitted into the substrate. s-polarisation only.
+
+    Scalar in, scalar out - this is a checking tool, not a sweep tool.
+
+    Derivation of the recursion, since you should not take it on faith.
+    Write the field in medium j as A_j exp(-i kz_j z) + B_j exp(+i kz_j z)
+    with z measured from the top of that medium. `rho[j]` from the Parratt
+    pass is the downward-looking reflection coefficient referenced to the
+    BOTTOM of medium j (that is why `field_profile` writes the upward wave as
+    A rho[j] p with p the round trip). Matching total field and its
+    derivative across interface j, and using r_ba = -r_ab for the s-pol kz
+    form, gives
+
+        A_{j+1} = t_j a_j / (1 + r_j rho[j+1] p_{j+1})
+
+    where a_j is the downward amplitude arriving at interface j, t_j = 1 + r_j
+    is the interface transmission, and p_{j+1} is the round trip in medium
+    j+1. Walk j = 0..N with a_0 = 1 and a_{j+1} = A_{j+1} exp(-i kz d), and
+    A_{N+1} is what you want.
+
+    Numerically this is as stable as the Parratt reflection pass: every
+    exponential has |exp(-i kz d)| <= 1, so a thick absorbing stack makes t
+    underflow smoothly to zero, which is the correct answer.
+
+    The interface factor is applied to r but NOT to t, because the
+    transmission counterpart of Nevot-Croce is a different expression. That
+    is exactly why this function defaults to SHARP and why `energy_balance`
+    refuses to claim conservation for a rough model.
+    """
+    interface = InterfaceModel(interface)
+    if (energy_ev is None) == (wavelength_nm is None):
+        raise ValueError("give exactly one of energy_ev / wavelength_nm")
+    e = float(energy_ev) if energy_ev is not None else 1239.84198 / float(wavelength_nm)
+    lam = float(ev_to_nm(np.atleast_1d(e))[0])
+    k0 = 2.0 * np.pi / lam
+    sin_t0 = np.sin(np.deg2rad(aoi_deg))
+
+    ea = np.atleast_1d(e)
+    ns = [np.atleast_1d(n)[0] for n in _n_profile(stack, ea)]
+    kzs = [_kz(n, k0, sin_t0) for n in ns]
+    ds = [l.thickness_nm for l in stack.layers]
+    sigmas = [l.sigma_nm for l in stack.layers] + [stack.substrate.sigma_nm]
+    N = len(stack)
+
+    r_if = np.array([
+        _fresnel(kzs[j], kzs[j + 1], ns[j], ns[j + 1], Pol.S)
+        * _interface_factor(kzs[j], kzs[j + 1], sigmas[j], interface)
+        for j in range(N + 1)
+    ], dtype=complex)
+
+    # Parratt pass: rho[j] referenced at the bottom of medium j.
+    rho = np.zeros(N + 2, dtype=complex)
+    rho[N] = r_if[N]
+    for j in range(N - 1, -1, -1):
+        p = np.exp(-2j * kzs[j + 1] * ds[j])
+        rho[j] = (r_if[j] + rho[j + 1] * p) / (1.0 + r_if[j] * rho[j + 1] * p)
+
+    a = 1.0 + 0j            # downward amplitude arriving at interface 0
+    for j in range(N + 1):
+        p_rt = np.exp(-2j * kzs[j + 1] * ds[j]) if j < N else 0.0
+        A_next = (1.0 + r_if[j]) * a / (1.0 + r_if[j] * rho[j + 1] * p_rt)
+        if j < N:
+            a = A_next * np.exp(-1j * kzs[j + 1] * ds[j])
+        else:
+            return complex(A_next)
+    raise AssertionError("unreachable")
+
+
+def energy_balance(
+    stack: Stack,
+    *,
+    energy_ev=None,
+    wavelength_nm=LAMBDA_EUV_NM,
+    aoi_deg: float = 6.0,
+    interface: InterfaceModel | str = InterfaceModel.SHARP,
+    n_per_layer: int = 400,
+) -> dict:
+    """R, T, A and the residual 1 - (R+T+A). s-polarisation only.
+
+    Returns keys: R, T, A, total, residual, and `conserving` - whether the
+    interface model is one that is *supposed* to conserve energy at all.
+
+    Read `residual` according to the model:
+      * SHARP           -> should be ~0. Anything above ~1e-6 is a bug.
+      * NEVOT_CROCE /
+        DEBYE_WALLER    -> should be POSITIVE, and is your estimate of the
+                           fraction scattered out of the specular beam.
+                           An upper bound on flare, with no angular content.
+
+    `n_per_layer` is the depth sampling for the absorption integral and is
+    the accuracy limit of A: the integrand is a standing wave with period
+    ~lambda/2, so coarse sampling biases A low. 400 points per layer gets the
+    residual to ~1e-7 on a 40-period stack. If you tighten the tolerance,
+    raise this first before suspecting the physics.
+    """
+    interface = InterfaceModel(interface)
+    kw = dict(aoi_deg=aoi_deg)
+    if energy_ev is not None:
+        kw["energy_ev"] = energy_ev
+        lam = float(ev_to_nm(np.atleast_1d(float(energy_ev)))[0])
+    else:
+        kw["wavelength_nm"] = wavelength_nm
+        lam = float(wavelength_nm)
+
+    r = amplitude(stack, pol=Pol.S, interface=interface, **kw)
+    R = float(np.abs(np.atleast_1d(r)[0]) ** 2)
+
+    t = transmission_amplitude(stack, interface=interface, **kw)
+
+    # Flux transmittance: the ratio of normal energy flux in the substrate to
+    # that of the incident wave, which for s-pol is Re(kz_sub)/Re(kz_0).
+    k0 = 2.0 * np.pi / lam
+    sin_t0 = np.sin(np.deg2rad(aoi_deg))
+    ea = np.atleast_1d(float(energy_ev) if energy_ev is not None
+                       else 1239.84198 / float(wavelength_nm))
+    ns = [np.atleast_1d(n)[0] for n in _n_profile(stack, ea)]
+    kz0 = _kz(ns[0], k0, sin_t0)
+    kz_sub = _kz(ns[-1], k0, sin_t0)
+    T = float(np.real(kz_sub) / np.real(kz0) * np.abs(t) ** 2)
+
+    # Absorption from the field profile. The cos(theta_0) converts "per unit
+    # incident amplitude" into "per unit incident flux through the surface".
+    z, _I, absorb = field_profile(
+        stack, pol=Pol.S, interface=interface, n_per_layer=n_per_layer,
+        **({"energy_ev": float(energy_ev)} if energy_ev is not None
+           else {"wavelength_nm": float(wavelength_nm)}),
+        aoi_deg=aoi_deg,
+    )
+    A = float(np.trapezoid(absorb, z) / np.cos(np.deg2rad(aoi_deg)))
+
+    total = R + T + A
+    return {
+        "R": R, "T": T, "A": A,
+        "total": total,
+        "residual": 1.0 - total,
+        "conserving": interface is InterfaceModel.SHARP,
+    }
