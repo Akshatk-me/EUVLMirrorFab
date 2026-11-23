@@ -190,3 +190,123 @@ diffusion. This is a decision to make and defend, not to average.
 substrate roughness < 1 Å over spatial wavelengths 10 nm – 1 µm. Our knee
 (18–44 nm depending on exponent) sits inside that band. Comparing the two
 properly is the next concrete task.
+
+---
+
+### 2026-11-24 — reading the remaining four papers
+
+Windt 1992, Rosen 1993, Windt 1994 and Gullikson 1997 were still unread beyond
+their abstracts. Reading them corrected one inherited error, validated one of
+our own results against measurement, and sharpened §6 considerably.
+
+#### 1. The interface asymmetry was backwards in our code
+
+`stack.with_interdiffusion` asserted in its docstring that "the Si-on-Mo
+interface is consistently reported wider (~1 nm) than Mo-on-Si (~0.5 nm)".
+**That is inverted.** Rosen et al. measured both interlayers directly by
+high-resolution electron microscopy on as-deposited Mo/Si:
+
+| Interlayer | Formed by | Thickness |
+|---|---|---|
+| **Thick** | depositing **Mo onto Si** | **1.00 ± 0.05 nm** |
+| **Thin** | depositing **Si onto Mo** | **0.50 ± 0.04 nm** |
+
+Unambiguous in their own labelling — their Fig. 2 legends read
+"Thick(Mo-on-Si)" and "Thin(Si-on-Mo)" — and the thick interlayer also grows
+faster on annealing. Depositing molybdenum onto silicon produces twice the
+silicide of the reverse.
+
+The parameter *names* in the code were always right, so no computed result was
+wrong; what was wrong was which configuration we called physical. Using the
+inverted pair predicts R = 0.6962 where the correct pair gives **0.7035**, so
+the assumption was costing 0.0073 of predicted reflectance — more than the
+whole thickness-error budget of §5. Corrected in `stack.py`, `PLAN.md`,
+`studies/03`, and the report.
+
+**A result that fell out of the correction.** Against a symmetric stack
+carrying exactly the same total silicide (0.75/0.75 → 0.7018), the arrangement
+nature actually produces is the *better* one, 0.7035. Whether that is
+coincidence or whether the thick interlayer sits on the low-intensity side of
+the Mo layer is an open question worth checking against the standing wave from
+study 01.
+
+#### 2. Our scatter bound agrees with the only measurement of it
+
+Gullikson et al. report the first measurement of non-specular scatter at
+normal incidence from a Mo/Si multilayer: **total integrated scatter is less
+than 1% of the incident intensity**, peaking on the short-wavelength side of
+the Bragg peak. They also see an angular peak caused by roughness correlated
+between interfaces, which is direct evidence that replication is real.
+
+Our energy-balance deficit under a rough interface model is a kinematic upper
+bound on exactly that quantity:
+
+| σ / nm | Névot-Croce deficit | Debye-Waller deficit |
+|---|---|---|
+| 0.40 | 0.33% | 0.56% |
+| 0.50 | 0.52% | 0.90% |
+| 0.65 | 0.94% | 1.63% |
+
+At σ = 0.65 nm, the width Attwood needs to reconcile his measured mirror,
+Névot-Croce predicts 0.94% against a measured "< 1%". That is agreement.
+Gullikson also notes that dynamical effects *reduce* scatter below the
+kinematic prediction near the Bragg peak, which is exactly why our figure
+should sit slightly high. **The scatter channel is now externally
+corroborated**, and the capability that fell out of the energy audit is
+validated rather than merely plausible.
+
+#### 3. What "interface width" means depends entirely on the model
+
+Windt states that for high-quality Mo/Si, "interfacial roughness is negligible
+compared with interdiffuseness", with HRTEM giving 6–7 Å, and reports a
+measured peak reflectance of **61 ± 2%** for 40 layer pairs at 13.5 nm, which
+he says is consistent with 7–8 Å *using his exponential-profile model*.
+
+Asking what width each of our three descriptions needs to reproduce that one
+measured mirror:
+
+| Description | Width needed for R = 0.61 |
+|---|---|
+| Névot-Croce | 9.4 Å |
+| Debye-Waller | 9.3 Å |
+| Explicit MoSi₂ interlayer | 15.7 Å |
+| Windt's own exponential profile | 7–8 Å (his value) |
+| HRTEM, directly measured | 6–7 Å (his value) |
+
+The same measurement supports interface widths spanning more than a factor of
+two depending only on which model is used to interpret it. **This is §6's
+thesis demonstrated on published data rather than asserted**, and it is a
+stronger form of the argument than the synthetic comparison we had.
+
+**An honest loose end.** The silicide model needs more than twice the
+directly measured HRTEM width to account for Windt's reflectance, so for that
+sample a silicide layer of the measured thickness does not explain the loss on
+its own. Layer density below bulk and scattering-factor accuracy near the Si L
+edge — the ~2% Attwood attributes to them — plausibly make up part of the
+remainder, and the 1992 coating is in any case a worse mirror than Attwood's
+66.5% sample. This is not resolved and should not be presented as though it
+were.
+
+#### 4. Two measurements that agree with each other
+
+Windt's HRTEM interface width of 6–7 Å and Rosen's two silicide interlayers
+averaging (1.00 + 0.50)/2 = 7.5 Å are independent measurements of the same
+physical quantity by the same technique on comparable samples, and they agree
+to within their uncertainties.
+
+#### 5. How the missing constant could actually be measured
+
+Windt, following Stearns, notes that correlated roughness — the kind produced
+by replication — scatters into otherwise forbidden quasi-Bragg orders, while
+intrinsic roughness generated during growth does not. Gullikson then observes
+exactly that angular peak. **So a non-specular scattering measurement
+separates replicated roughness from intrinsic roughness and is the route to a
+fitted smoothing length.** That belongs in `experiment/plan.md` alongside the
+XRR proposal, and it is a better answer to the project's largest open
+parameter than more reading would be.
+
+Stearns 1993 adds a constraint from the other direction: a Mo/Si coating of up
+to 80 layer pairs produces **no measurable increase** in the roughness of a
+superpolished substrate, because amorphous Si suppresses defect propagation.
+Our growth model's intrinsic-roughness term is set to zero by default, which
+this supports. Single films, by contrast, roughen as t^α with α = 0.2–0.5.

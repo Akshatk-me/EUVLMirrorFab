@@ -177,8 +177,20 @@ def with_interdiffusion(
 
     This is the honest way to model interdiffusion, as opposed to hiding it in
     a roughness parameter. The two interfaces are deliberately separate
-    arguments because they are physically different: the Si-on-Mo interface is
-    consistently reported wider (~1 nm) than Mo-on-Si (~0.5 nm). Volume is
+    arguments because they are physically different, and the asymmetry runs
+    the OPPOSITE way to what this docstring claimed until 2026-11-24. Rosen et
+    al. (1993) measured both interlayers directly by high-resolution electron
+    microscopy on as-deposited Mo/Si and report
+
+        Mo-on-Si  ->  1.00 +/- 0.05 nm   (the THICK interlayer)
+        Si-on-Mo  ->  0.50 +/- 0.04 nm   (the THIN interlayer)
+
+    i.e. depositing molybdenum onto silicon produces twice the silicide that
+    depositing silicon onto molybdenum does. Their Fig. 2 legends label the
+    two series "Thick(Mo-on-Si)" and "Thin(Si-on-Mo)" explicitly, and the
+    thick interlayer also grows faster on annealing. The parameter names here
+    were always right; only the claim about which is larger was inverted.
+    Volume is
     conserved crudely here - the interlayer is carved symmetrically out of the
     two neighbours - which is itself an approximation worth a sentence in your
     report, since silicide formation densifies and is a known contributor to

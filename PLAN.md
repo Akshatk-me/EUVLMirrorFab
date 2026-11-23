@@ -204,7 +204,9 @@ is asserted but never derived — see `AUDIT.md` §E.
   and an explicit MoSi₂ interlayer (`stack.with_interdiffusion`).
 - They are *not* interchangeable. Work out where they diverge and which one
   is right for which physical situation.
-- Model the asymmetry: Si-on-Mo wider than Mo-on-Si. Then model B₄C barriers
+- Model the asymmetry: Mo-on-Si is the WIDER one, 1.00 nm against 0.50 nm
+  for Si-on-Mo (Rosen 1993, measured by HREM). Note this is the reverse of
+  what the code asserted before 2026-11-24. Then model B₄C barriers
   (`periodic_mosi(..., barrier_nm=0.3)`). Barriers cost absorption and buy
   interface sharpness — find the break-even thickness. This is a genuine
   engineering trade and a nice self-contained result.

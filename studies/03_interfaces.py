@@ -68,7 +68,7 @@ e_sharp = energy_balance(periodic_mosi(NPER, period_nm=PERIOD, gamma=GAMMA,
 e_nc = energy_balance(periodic_mosi(NPER, period_nm=PERIOD, gamma=GAMMA,
                                     cap=None, sigma_nm=0.8), interface="nevot-croce")
 e_sil = energy_balance(with_interdiffusion(ST, 0.8, 0.8), interface="sharp")
-print(f"\n     at 0.8 nm width:  NC residual (-> scatter) = {-e_nc['residual']:.4f}")
+print(f"\n     at 0.8 nm width:  NC residual (-> scatter) = {e_nc['residual']:.4f}")
 print(f"                       silicide: R+T+A = {e_sil['total']:.6f} (conserves),"
       f" A = {e_sil['A']:.4f} vs {e_sharp['A']:.4f} sharp")
 
@@ -88,19 +88,31 @@ finish(fig, ax, "03_interface_models.png",
 # 2. The measured asymmetry
 # ---------------------------------------------------------------------------
 print(f"\n2. THE Mo-on-Si / Si-on-Mo ASYMMETRY")
-print(f"     Si-on-Mo is consistently reported wider than Mo-on-Si. [CITATION")
-print(f"     NEEDED - Phase 1. Values below are the commonly quoted ~0.5/~1.0 nm.]")
+print(f"     Now sourced. Rosen et al., Appl. Opt. 32, 6975 (1993) measured both")
+print(f"     interlayers by HREM on as-deposited Mo/Si:")
+print(f"         Mo-on-Si = 1.00 +/- 0.05 nm   (thick)")
+print(f"         Si-on-Mo = 0.50 +/- 0.04 nm   (thin)")
+print(f"     Depositing Mo onto Si makes twice the silicide of the reverse. This")
+print(f"     is the OPPOSITE of what this project assumed until 2026-11-24, and")
+print(f"     the row marked (*) below is the physically correct configuration.")
 print(f"     {'t(Mo-on-Si)':>12s} {'t(Si-on-Mo)':>12s} {'R_peak':>9s} {'loss':>9s}")
-for a, b in [(0.0, 0.0), (0.5, 0.5), (0.5, 1.0), (1.0, 0.5), (1.0, 1.0), (0.75, 0.75)]:
+for a, b, tag in [(0.0, 0.0, ""), (0.5, 0.5, ""), (0.5, 1.0, ""),
+                  (1.0, 0.5, " (*) Rosen 1993, as measured"),
+                  (1.0, 1.0, ""), (0.75, 0.75, " same total as (*)")]:
     st = with_interdiffusion(ST, a, b) if (a or b) else ST
     m = peak_metrics(st, interface="sharp", **PK)
     print(f"     {a:>12.2f} {b:>12.2f} {m['R_peak']:>9.4f} "
-          f"{m['R_peak']-BASE['R_peak']:>+9.4f}")
-print(f"\n  -> Compare the two asymmetric rows against the symmetric 0.75/0.75")
-print(f"     case, which has the same TOTAL silicide. They are not equal:")
-print(f"     where the silicide sits inside the period matters, because the")
-print(f"     standing wave is not uniform across the period. Same material")
-print(f"     budget, different mirror.")
+          f"{m['R_peak']-BASE['R_peak']:>+9.4f}{tag}")
+print(f"\n  -> Compare the measured configuration (*) against the symmetric")
+print(f"     0.75/0.75 case, which carries exactly the same TOTAL silicide.")
+print(f"     They are not equal, because the standing wave is not uniform")
+print(f"     across the period, so the same material budget placed differently")
+print(f"     gives a different mirror.")
+print(f"\n     Note which way the difference runs: the arrangement nature")
+print(f"     actually produces is the BETTER of the two. Worth asking whether")
+print(f"     that is coincidence. The thick interlayer sits at the Mo-on-Si")
+print(f"     boundary; check against the standing wave from study 01 whether")
+print(f"     that is the lower-intensity side of the Mo layer.")
 
 # ---------------------------------------------------------------------------
 # 3. The B4C barrier trade

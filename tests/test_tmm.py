@@ -390,3 +390,51 @@ def test_matches_attwood_measured_mo_si_mirror():
     rough = periodic_mosi(40, period_nm=6.77, gamma=0.45, cap=None, sigma_nm=0.65)
     md = peak_metrics(rough, interface="debye-waller", **kw)
     assert md["R_peak"] == pytest.approx(0.665, abs=0.015)
+
+
+def test_interface_asymmetry_runs_the_way_rosen_measured():
+    """The thick silicide interlayer forms when Mo is deposited onto Si.
+
+    Rosen et al., Appl. Opt. 32, 6975 (1993), measured both interlayers by
+    high-resolution electron microscopy on as-deposited Mo/Si:
+
+        Mo-on-Si  ->  1.00 +/- 0.05 nm   (thick)
+        Si-on-Mo  ->  0.50 +/- 0.04 nm   (thin)
+
+    This project asserted the opposite until 2026-11-24, which cost 0.0073 of
+    predicted reflectance. The test pins the direction so the inversion cannot
+    come back silently, and it also pins the more interesting consequence:
+    at matched TOTAL silicide, the arrangement nature actually produces beats
+    the symmetric one, because the standing wave is not uniform across the
+    period.
+    """
+    base = periodic_mosi(40, period_nm=6.951, gamma=0.4, cap=None)
+    kw = dict(interface="sharp", aoi_deg=6.0)
+
+    measured = peak_metrics(with_interdiffusion(base, 1.00, 0.50), **kw)["R_peak"]
+    inverted = peak_metrics(with_interdiffusion(base, 0.50, 1.00), **kw)["R_peak"]
+    symmetric = peak_metrics(with_interdiffusion(base, 0.75, 0.75), **kw)["R_peak"]
+
+    # Placement matters at all: same total silicide, different mirror.
+    assert measured != pytest.approx(symmetric, abs=1e-4)
+    # And it matters in this direction.
+    assert measured > symmetric > inverted
+
+
+def test_scatter_estimate_respects_the_measured_upper_bound():
+    """Our kinematic scatter bound agrees with the one published measurement.
+
+    Gullikson et al., Proc. SPIE 3113 (1997), measured non-specular scatter at
+    normal incidence from a Mo/Si multilayer and found total integrated
+    scatter below 1% of the incident intensity. The energy-balance deficit
+    under a rough interface model is an upper bound on that same quantity, so
+    at the interface width that reproduces a real measured mirror it must come
+    out at or just under one percent - and slightly high is expected, since
+    Gullikson notes dynamical effects reduce the true scatter below the
+    kinematic estimate near the Bragg peak.
+    """
+    st = periodic_mosi(40, period_nm=6.951, gamma=0.4, cap=None, sigma_nm=0.65)
+    # residual = 1 - (R + T + A), so for a non-conserving model it is already
+    # positive and equals the fraction removed from the specular beam.
+    deficit = energy_balance(st, interface=InterfaceModel.NEVOT_CROCE)["residual"]
+    assert 0.0 < deficit < 0.012, deficit

@@ -137,6 +137,44 @@ be read — grepping is not reading, and the notes flag which is which.
   interdiffusion coefficient. Relevant to §6 and to the compaction/wavelength
   drift noted in `stack.with_interdiffusion`.
 
+### Read 2026-11-24 — numbers taken, verified on the page
+
+| Source | Quantity | Value |
+|---|---|---|
+| [ROSEN1993] | Silicide interlayer, **Mo deposited on Si** | **1.00 ± 0.05 nm** (thick) |
+| [ROSEN1993] | Silicide interlayer, **Si deposited on Mo** | **0.50 ± 0.04 nm** (thin) |
+| [ROSEN1993] | Annealing, 298–342 °C | thick interlayer grows faster; w²(t) − w²(0) linear in t |
+| [WINDT1992] | Interface width, HRTEM | 6–7 Å; roughness "negligible compared with interdiffuseness" |
+| [WINDT1992] | Measured peak reflectance, 40 layer pairs @ 13.5 nm | **61 ± 2 %** |
+| [WINDT1992] | Width consistent with that reflectance, his exponential-profile model | 7–8 Å |
+| [WINDT1994] | Substrate roughness requirement | < 1 Å rms over spatial wavelengths 10 nm – 1 µm |
+| [WINDT1994] | Band that reduces specular reflectance | 1.4–71 µm⁻¹ (0.7 µm – 14 nm) |
+| [GULLIKSON1997] | **Total integrated scatter, measured** | **< 1 % of incident**, peaking short-ward of the Bragg peak |
+| [GULLIKSON1997] | Angular peak in the scatter | caused by roughness correlated between interfaces |
+| [STEARNS1993] | Roughness added by up to 80 layer pairs on a superpolished substrate | none measurable |
+| [STEARNS1993] | Single-film roughening with thickness | σ ∝ t^α, α = 0.2–0.5 |
+| [STEARNS1993] | Substrate polish used | < 0.1 nm rms |
+
+**One correction and one validation came out of this** — both recorded in
+`studies/audit-log.md`:
+
+- The interface asymmetry in `stack.with_interdiffusion` was **inverted**.
+  Mo-on-Si is the thick interlayer, not Si-on-Mo.
+- Our energy-balance scatter bound (0.94 % at σ = 0.65 nm) agrees with
+  Gullikson's measured "< 1 %". The capability is corroborated, not merely
+  plausible.
+
+**Still not found: a fitted ν for sputtered Mo/Si.** Neither Stearns paper
+gives one; the 1992 paper sweeps it as a free parameter and the 1993 review
+does not fit it. The useful consolation is that [WINDT1994] and
+[GULLIKSON1997] together describe **how it would be measured** — correlated
+roughness scatters into otherwise forbidden quasi-Bragg orders while intrinsic
+roughness does not, and Gullikson observes exactly that peak. A non-specular
+scattering measurement therefore separates the two and yields the smoothing
+length. That belongs in `experiment/plan.md`.
+
+---
+
 ### The first thing to settle, and it is not a small one
 
 `defects.py` uses a relaxation law `a(k) = exp(-ν kᵐ τ)` and **defaults to

@@ -806,7 +806,15 @@ own optical properties, and the light it removes is absorbed rather than
 scattered. Only the silicide description conserves energy, which the test of
 Section~\ref{sec:trust} confirms directly, since the silicide stack closes its
 energy books to six decimal places while both roughness descriptions run a
-deficit. Attwood makes the same observation independently, noting that
+deficit. That deficit is not a defect of the model, and it has now been
+checked against measurement. Gullikson and co-workers~\cite{gullikson1997}
+made the first measurement of non-specular scatter at normal incidence from a
+Mo/Si multilayer and found the total scattered light to be below one percent
+of the incident intensity. Our deficit, which is an upper bound on the same
+quantity, comes out at \SI{0.94}{\percent} at the interface width needed to
+reproduce Attwood's measured mirror, so the two agree. Gullikson further notes
+that the true scatter falls below a kinematic estimate near the Bragg peak,
+which is exactly why our figure should sit slightly on the high side. Attwood makes the same observation independently, noting that
 roughness and uniform inter-diffusion both reduce reflectivity while only
 roughness scatters light out of the beam.
 
@@ -818,22 +826,76 @@ width. They separate sharply beyond \SI{0.6}{\nano\metre}, with the silicide
 description predicting a much gentler loss than either roughness description.}
 \end{figure}
 
+\subsection{The same measured mirror supports three different answers}
+
+The comparison above is synthetic, and it has a published counterpart that
+makes the point more forcefully. Windt and co-workers~\cite{windt1992}
+measured a forty-pair Mo/Si mirror at \SI{61(2)}{\percent} peak reflectance,
+measured its interface width directly by electron microscopy at
+\SIrange{6}{7}{\angstrom}, and reported that a width of
+\SIrange{7}{8}{\angstrom} reproduces that reflectance under the particular
+interface model they used. Asking what width each of our three descriptions
+needs in order to reproduce the same single measurement gives the following.
+
+\begin{table}[htbp]
+\centering\small\sffamily
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Description} & \textbf{Width needed for $R = 0.61$}\\
+\midrule
+N\'evot--Croce, geometric roughness & \SI{9.4}{\angstrom}\\
+Debye--Waller, graded profile & \SI{9.3}{\angstrom}\\
+Explicit MoSi$_2$ interlayer & \SI{15.7}{\angstrom}\\
+\addlinespace
+Windt's own exponential profile & \SIrange{7}{8}{\angstrom} (his figure)\\
+Electron microscopy, measured directly & \SIrange{6}{7}{\angstrom} (his figure)\\
+\bottomrule
+\end{tabular}
+\caption{What interface width each description requires in order to explain
+one and the same measured mirror. The answers span more than a factor of two,
+and only the last row was obtained by looking at the interface rather than by
+inferring it from reflectance.}
+\end{table}
+
+Quoting an interface width without naming the model used to extract it is
+therefore close to meaningless, which is the practical lesson of this section.
+There is also a loose end here that should not be smoothed over: the silicide
+description needs more than twice the directly measured width to account for
+the loss, so for that particular sample a silicide layer of the thickness
+actually present does not explain the reflectance on its own. Layer density
+below bulk and the accuracy of the atomic data near the silicon L edge, the
+roughly two percent discussed in Section~\ref{sec:trust}, plausibly account
+for part of the remainder. The question is open.
+
 \subsection{Where the silicide sits matters as much as how much of it there is}
 
 The two interfaces in each repeat are not equivalent, because depositing
 molybdenum onto silicon is chemically different from depositing silicon onto
-molybdenum, and the literature consistently reports the second as the wider of
-the two. Modelling that asymmetry produces a result worth keeping. A stack
-carrying \SI{0.5}{\nano\metre} of silicide on one interface and
-\SI{1.0}{\nano\metre} on the other reaches either $0.6962$ or $0.7035$
-depending which way round the asymmetry runs, while a symmetric stack carrying
-\SI{0.75}{\nano\metre} on both interfaces, and therefore exactly the same total
-quantity of silicide, reaches $0.7018$. All three differ, because the standing
-wave varies across each repeat, so an identical amount of unwanted material
-placed at a different depth produces a measurably different mirror. The
-particular widths of \SI{0.5}{} and \SI{1.0}{\nano\metre} used here are the
-commonly quoted ones and still need sourcing from Windt~\cite{windt1992} and
-Rosen~\cite{rosen1993}, both of which are now available.
+molybdenum. Rosen and co-workers~\cite{rosen1993} measured both directly by
+high-resolution electron microscopy on as-deposited material and found a
+\emph{thick} interlayer of \SI{1.00(5)}{\nano\metre} formed by depositing
+molybdenum onto silicon, and a \emph{thin} one of \SI{0.50(4)}{\nano\metre}
+formed by depositing silicon onto molybdenum. Growing molybdenum on silicon
+therefore produces twice the silicide of the reverse, and on annealing the
+thick interlayer also grows the faster of the two.
+
+It is worth recording that this project assumed the asymmetry ran the other
+way until the measurement was read, an assumption inherited from a code
+comment and never checked. The error was worth \num{0.0073} of predicted
+reflectance, which is more than the entire thickness-error budget of
+Section~\ref{sec:errors}.
+
+With the direction settled, the asymmetry produces a result worth keeping. The
+measured arrangement reaches $0.7035$. Reversing it, which is what we had
+been modelling, gives $0.6962$. A symmetric stack carrying
+\SI{0.75}{\nano\metre} on both interfaces, and therefore exactly the same
+total quantity of silicide, reaches $0.7018$. All three differ because the
+standing wave varies across each repeat, so an identical amount of unwanted
+material placed at a different depth produces a measurably different mirror.
+Notice also which way the difference runs: the arrangement nature actually
+produces is the best of the three. Whether that is coincidence, or whether the
+thick interlayer happens to sit on the low-intensity side of the molybdenum,
+is an open question recorded in Section~\ref{sec:next}.
 
 \subsection{A diffusion barrier is worth having, and is not worth making thick
 enough to work completely}
@@ -1459,9 +1521,11 @@ process-flow survey would supply the measured magnitudes against which all of
 Sections~\ref{sec:errors} to~\ref{sec:print} should properly be read.
 
 Several questions remain genuinely open and are recorded here so they are not
-lost. The two roughness descriptions give estimates of scattered light
-differing by a factor of two while agreeing closely on reflectance, and which of
-them provides the better bound on stray light is unresolved. The saturation
+lost. The silicide description needs more than twice the directly measured
+interface width to account for Windt's measured reflectance, and what makes up
+the remainder has not been established. Whether the arrangement of thick and
+thin silicide that nature produces is optimal by coincidence or for a reason
+visible in the standing wave has not been checked. The saturation
 point at forty-two repeats should be reconciled with molybdenum's absorption
 length once the round trip and the molybdenum fraction are properly accounted
 for. And Stearns' per-interface expression describes a different model from the

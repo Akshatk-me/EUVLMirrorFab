@@ -9,7 +9,7 @@ prevention, inspection, or repair?
 
 ---
 
-## Current state — 2026-11-23
+## Current state — 2026-11-24
 
 Updated at the end of each session so a new chat can orient itself.
 
@@ -26,25 +26,31 @@ Updated at the end of each session so a new chat can orient itself.
 - **Validation ladder:** rungs 1–4 pass (rung 4 against Attwood Fig. 4.6).
   Rung 5, a rigorous RCWA/FDTD spot-check, not started and still the single
   strongest addition available.
-- **Tests:** 32 passing. Seven are the energy-conservation checks; one
-  (`test_matches_attwood_measured_mo_si_mirror`) is the only anchor to
-  measured data.
+- **Tests:** 34 passing. Seven are the energy-conservation checks; three now
+  anchor the model to measured data (Attwood's mirror, Rosen's interface
+  asymmetry, Gullikson's scatter bound).
 - **Report:** two renditions of the same content, both built by
   `./scripts/build_report.sh`.
-  - `report/report.pdf` — LaTeX, 22 pp, the submission artefact. Source is
+  - `report/report.pdf` — LaTeX, 32 pp, the submission artefact. Source is
     `report/report.tex`; build it alone with `cd report && latexmk -pdf report`.
   - `report/index.html` — web rendition, also published at
     <https://claude.ai/artifact/SBUKHeTNwPV4Sqy69am1sK>.
   Figures live in `report/fig/` without their conditions baked in, because each
   rendition captions them; `results/figures/` holds the captioned set for
   standalone use.
-- **Literature:** 9 papers in `lit/`, indexed with verified citations and
-  licence terms in `lit/INDEX.md`. The seven added 2026-11-23 are read only at
-  abstract level plus a targeted read of Stearns — the bodies are still to be
-  worked through.
-- **Decisions waiting on Akshat:** the relaxation exponent (m = 2 vs 4),
-  whether `periodic_mosi`'s default period moves to the tuned value, and
-  mask-blank vs projection-mirror emphasis in Phase 1.
+- **Literature:** 9 papers in `lit/`, indexed with verified citations, licence
+  terms and extracted numbers in `lit/INDEX.md`. All read at least targetedly.
+  Reading them corrected one inherited error (the interface asymmetry ran the
+  wrong way), validated the scatter capability against Gullikson's measurement,
+  and sourced §6. Kearney 1997 is the one still only skimmed; it feeds Phase 1.
+- **Decisions waiting on Akshat:** the relaxation exponent (m = 2 vs 4), and
+  whether `periodic_mosi`'s default period moves to the tuned value. Mask-blank
+  emphasis for Phase 1 is settled.
+- **Biggest open parameter** is still a fitted smoothing constant for sputtered
+  Mo/Si. Neither Stearns paper gives one, but Windt 1994 and Gullikson 1997
+  together show how it would be *measured* — correlated roughness scatters into
+  forbidden quasi-Bragg orders and intrinsic roughness does not — which makes a
+  non-specular scattering measurement the route to it.
 - **`studies/predictions.md` is still empty.** Studies 01–05 were run before
   predictions were written, at Akshat's explicit request; the prediction log is
   owed retrospectively.
