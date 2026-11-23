@@ -9,6 +9,42 @@ prevention, inspection, or repair?
 
 ---
 
+## Current state — 2026-11-23
+
+Updated at the end of each session so a new chat can orient itself.
+
+| Phase | Gate | State |
+|---|---|---|
+| 0 Orientation | explain Mo/Si and 13.5 nm unaided | **done** |
+| 1 Process flow + taxonomy | one-page flow, defect per arrow | **blocked** — needs the new lit read |
+| 2 Optical model + sensitivity | sensitivity table | **done** — studies 01–03 |
+| 3 Defect simulation | printability map with validity limits | **done** — studies 04–05 |
+| 4 Inspection/repair framework | one-page decision chart | **partial** — framework built, tool survey missing |
+| 5 Experiment | proposal before touching a tool | **not started** — access is proposal-gated |
+| 6 Synthesis | report | **draft 1 published** |
+
+- **Validation ladder:** rungs 1–4 pass (rung 4 against Attwood Fig. 4.6).
+  Rung 5, a rigorous RCWA/FDTD spot-check, not started and still the single
+  strongest addition available.
+- **Tests:** 32 passing. Seven are the energy-conservation checks; one
+  (`test_matches_attwood_measured_mo_si_mirror`) is the only anchor to
+  measured data.
+- **Report:** `report/index.html`, published at
+  <https://claude.ai/artifact/SBUKHeTNwPV4Sqy69am1sK>. Refresh figures with
+  `./scripts/build_report.sh`.
+- **Literature:** 9 papers in `lit/`, indexed with verified citations and
+  licence terms in `lit/INDEX.md`. The seven added 2026-11-23 are read only at
+  abstract level plus a targeted read of Stearns — the bodies are still to be
+  worked through.
+- **Decisions waiting on Akshat:** the relaxation exponent (m = 2 vs 4),
+  whether `periodic_mosi`'s default period moves to the tuned value, and
+  mask-blank vs projection-mirror emphasis in Phase 1.
+- **`studies/predictions.md` is still empty.** Studies 01–05 were run before
+  predictions were written, at Akshat's explicit request; the prediction log is
+  owed retrospectively.
+
+---
+
 ## Start here
 
 ```bash
@@ -20,6 +56,12 @@ python studies/00_orientation.py
 Everything must run inside the flake shell (`direnv exec . <cmd>` if direnv
 isn't auto-loading) — the PyPI numpy needs `LD_LIBRARY_PATH` from Nix.
 
+**The project report** lives at `report/index.html` (open it in a browser) and is
+published at <https://claude.ai/artifact/SBUKHeTNwPV4Sqy69am1sK>. It is the
+fastest way for someone new to get up to speed: findings, figures, and an
+explicit list of what is done versus blocked. Refresh its figures with
+`./scripts/build_report.sh`.
+
 Then read, in this order:
 
 1. **`PLAN.md`** — six phases with gates. The spine of the project.
@@ -27,6 +69,8 @@ Then read, in this order:
    write. Adversarial checks, not a code tour.
 3. **`docs/`** — deliverable scaffolds. Deliberately empty: headings and
    questions only, because filling them is the point.
+4. **`lit/INDEX.md`** — what is in the literature folder, what each source
+   supports, its licence terms, and what it does *not* cover.
 
 ---
 
@@ -69,6 +113,8 @@ Worth knowing explicitly, because your conclusions inherit them:
 | `docs/` | Deliverable scaffolds — structure and questions, no content. |
 | `experiment/` | Experiment plan, to be filled *before* touching a tool. |
 | `results/figures/` | Generated output, gitignored. Figures should always be reproducible from `studies/`. |
+| `report/` | The project report (`index.html`), its source of record. Figures in `report/fig/` are gitignored copies of `results/figures/`. |
+| `lit/` | Source PDFs, indexed in `lit/INDEX.md`. `scripts/lit_to_text.sh` converts them once into `lit/.text/` (gitignored) so they can be grepped; the PDFs stay the source of record. |
 
 ---
 
@@ -83,16 +129,45 @@ Worth knowing explicitly, because your conclusions inherit them:
 
 ---
 
-## Known gaps (left open deliberately)
+## Known gaps
 
-These are contributions waiting to happen, not oversights. See `AUDIT.md` §E.
+Contributions waiting to happen, not oversights. See `AUDIT.md` §E. Two of
+these have been **promoted to scheduled tasks** in `PLAN.md` because they
+turned out to be load-bearing rather than optional.
 
-- No transmission or energy-conservation check — the strongest available
-  test of a layered solver, and it's missing.
-- `field_profile`'s field-matching relation is asserted but not derived.
-  Possible bug. Treat as an open question.
-- Defects are 1-D only; real defects are 2-D and diffract differently.
-- Coherent single-plane-wave illumination only; real illumination is
-  partially coherent and that changes printability.
-- The roughness models remove light without accounting for where it goes
+**Closed, 2026-11-23**
+
+- ~~No transmission or energy-conservation check.~~ `tmm.energy_balance` and
+  `tmm.transmission_amplitude` now exist, with seven tests. R + T + A = 1 to
+  ~2.5e-8 across 1–60 periods and 0–45°.
+- ~~`field_profile`'s field-matching relation is asserted, not derived.~~ It
+  was wrong: it omitted the one-way propagator between layers, and the
+  absorbed-power density dropped `Re(n)` from ε″ = 2n′n″. Together those read
+  R + T + A = 1.066 on a 40-period stack. Both fixed and derived in-code; see
+  `studies/audit-log.md`.
+- **New capability from that work:** run `energy_balance` with a rough
+  interface model and the residual *is* the light scattered out of the
+  specular beam — 0.27% (Névot-Croce) / 0.54% (Debye-Waller) at σ = 0.4 nm
+  on 40 periods. An upper bound on flare, with no angular content. This
+  partially closes the diffuse-scatter gap below.
+
+**Still open, and they bound your conclusions**
+
+- **The columnar approximation fails where the interesting defects are.**
+  `local_reflectance_map` needs lateral scales large against λ and the
+  ~100–150 nm penetration depth, but the critical regime in the literature is
+  0.5–1.5 nm tall × 10–100 nm FWHM (`lit/INDEX.md`, [WANG2017] §2.2.1). So
+  the cheap model is worst exactly where it matters. Handled honestly — with
+  the validity boundary drawn on the printability map — this is a result
+  rather than a defect. See `PLAN.md` Phase 3.
+- **Defects are 1-D only**; real defects are 2-D and diffract differently.
+- **Coherent single-plane-wave illumination only.** Real tools are partially
+  coherent, which smooths through-focus behaviour and shifts the printability
+  contour.
+- **No absorber anywhere in the model.** Nothing here can support a
+  pattern-shift or compensational-repair claim, and nothing can produce true
+  mask-3D shadowing — which is lateral light transport between columns, the
+  one thing a columnar model cannot represent. `PLAN.md` Phase 3b is the
+  optional fix; otherwise those claims must be labelled cited-not-computed.
+- **The roughness models remove light without accounting for where it goes**
   (diffuse scatter → flare).

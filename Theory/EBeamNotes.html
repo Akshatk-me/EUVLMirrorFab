@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Electron beam interactions with materials: study notes</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        max-width: 880px;
+        margin: 2rem auto;
+        padding: 0 1.2rem;
+        line-height: 1.65;
+        color: #222;
+        background: #fff;
+      }
+      h1 {
+        font-size: 1.9rem;
+        line-height: 1.25;
+        margin-bottom: 0.3rem;
+      }
+      h2 {
+        margin-top: 2.8rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px solid #ddd;
+      }
+      h3 {
+        margin-top: 1.6rem;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 1rem 0;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 6px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #f5f5f2;
+      }
+      .fig {
+        margin: 1.5rem 0;
+        padding: 1rem;
+        border: 1px solid #e3e3de;
+        border-radius: 10px;
+      }
+      .cap {
+        font-size: 0.9rem;
+        color: #555;
+        margin: 0.5rem 0 0;
+      }
+      .key {
+        background: #f3f7fc;
+        border-left: 3px solid #378add;
+        padding: 0.6rem 1rem;
+        margin: 1rem 0;
+      }
+      svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      svg text {
+        font-family: inherit;
+      }
+      .t {
+        font-size: 14px;
+        fill: #222;
+      }
+      .ts {
+        font-size: 12px;
+        fill: #555;
+      }
+      .th {
+        font-size: 14px;
+        font-weight: 600;
+        fill: #222;
+      }
+      .sim {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      .pn {
+        flex: 1 1 300px;
+      }
+      .pn select {
+        width: 100%;
+        font-size: 14px;
+        padding: 6px;
+        margin-bottom: 8px;
+      }
+      .pn canvas {
+        width: 100%;
+        aspect-ratio: 1;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        display: block;
+      }
+      .pn p {
+        font-size: 0.9rem;
+        color: #555;
+      }
+      nav ol {
+        columns: 2;
+        font-size: 0.95rem;
+      }
+      @media print {
+        .fig {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Electron beam interactions with materials</h1>
+    <p class="cap">
+      Study notes on electron–matter interaction: X-rays, Auger, secondary and
+      backscattered electrons, SEM imaging, and e-beam lithography.
+    </p>
+
+    <nav>
+      <ol>
+        <li><a href="#s1">Overview</a></li>
+        <li><a href="#s2">Inner-shell ionization: X-rays and Auger</a></li>
+        <li><a href="#s3">Secondary and backscattered electrons</a></li>
+        <li><a href="#s4">Interaction volume and escape depths</a></li>
+        <li><a href="#s5">E-beam lithography and the proximity effect</a></li>
+        <li><a href="#s6">Scattering angles and energies</a></li>
+        <li><a href="#s7">How an SEM forms an image</a></li>
+        <li><a href="#s8">Telling SE, BSE and Auger apart</a></li>
+        <li><a href="#s9">Composition vs topography, A+B and A−B</a></li>
+        <li>
+          <a href="#s10">Primary electrons, bright field and dark field</a>
+        </li>
+        <li><a href="#s11">Sample alignment and tolerances</a></li>
+        <li><a href="#s12">Same sample, different signals (simulation)</a></li>
+        <li><a href="#s13">Quick reference</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="s1">1. Overview</h2>
+    <p>
+      When a focused beam of fast electrons (typically 1–30 keV in an SEM) hits
+      a solid, each electron undergoes hundreds of collisions of two kinds:
+    </p>
+    <ul>
+      <li>
+        <b>Elastic scattering</b> off the positively charged nucleus. The
+        electron's direction changes, but it keeps almost all its energy.
+      </li>
+      <li>
+        <b>Inelastic scattering</b> off the atom's electrons. The electron loses
+        energy but barely changes direction.
+      </li>
+    </ul>
+    <p>
+      Together these spread the beam into a pear-shaped
+      <b>interaction volume</b>. Every signal used in electron microscopy comes
+      from these collisions.
+    </p>
+    <table>
+      <tr>
+        <th>Signal</th>
+        <th>How it's produced</th>
+        <th>Energy</th>
+        <th>What it tells you</th>
+      </tr>
+      <tr>
+        <td>Secondary electron (SE)</td>
+        <td>Beam knocks a loosely bound outer electron out of a sample atom</td>
+        <td>&lt; 50 eV (mostly a few eV)</td>
+        <td>Surface topography, high resolution</td>
+      </tr>
+      <tr>
+        <td>Backscattered electron (BSE)</td>
+        <td>Beam electron turned back out of the sample by nuclei</td>
+        <td>&gt; 50 eV, up to the beam energy E<sub>0</sub></td>
+        <td>Average atomic number (composition contrast)</td>
+      </tr>
+      <tr>
+        <td>Characteristic X-ray</td>
+        <td>Inner-shell vacancy filled; energy released as a photon</td>
+        <td>keV, element-specific</td>
+        <td>Which elements are present (EDS)</td>
+      </tr>
+      <tr>
+        <td>Auger electron</td>
+        <td>Inner-shell vacancy filled; energy ejects another electron</td>
+        <td>Element-specific, ~tens of eV to ~2 keV</td>
+        <td>Surface elements (AES)</td>
+      </tr>
+      <tr>
+        <td>Continuum X-ray (bremsstrahlung)</td>
+        <td>Electron slows down near a nucleus</td>
+        <td>Continuous, 0 to E<sub>0</sub></td>
+        <td>Background under EDS peaks</td>
+      </tr>
+      <tr>
+        <td>Cathodoluminescence</td>
+        <td>Material emits light</td>
+        <td>eV (UV, visible, IR)</td>
+        <td>Electronic states: band gaps, defects</td>
+      </tr>
+      <tr>
+        <td>Transmitted electrons (thin samples only)</td>
+        <td>Pass through the sample</td>
+        <td>~E<sub>0</sub></td>
+        <td>TEM imaging, diffraction, EELS</td>
+      </tr>
+    </table>
+
+    <h2 id="s2">
+      2. Inner-shell ionization: characteristic X-rays and Auger electrons
+    </h2>
+    <p>
+      <b>Step 1: creating a vacancy.</b> A beam electron knocks out an
+      inner-shell electron (usually from the K shell), leaving the atom in an
+      unstable, excited state.
+    </p>
+    <p>
+      <b>Step 2: filling it.</b> An electron from a higher shell (L, M, …) drops
+      into the hole and releases the energy difference. That energy leaves the
+      atom in one of two competing ways.
+    </p>
+    <h3>Path A: characteristic X-ray (X-ray fluorescence)</h3>
+    <p>
+      The energy is emitted as a photon. For heavier atoms the shell energy gaps
+      are in the keV range, so it's an X-ray. Its energy equals the difference
+      between two shell energies, for example E<sub>K</sub> − E<sub>L</sub>.
+      Each element has its own set of levels, so the X-ray is an elemental
+      fingerprint. This is the basis of <b>EDS/EDX</b>.
+    </p>
+    <h3>Path B: Auger electron</h3>
+    <p>
+      The energy is handed to another outer electron, which is ejected. Its
+      kinetic energy is roughly
+    </p>
+    <p style="text-align: center">
+      E<sub>Auger</sub> ≈ E<sub>K</sub> − E<sub>L1</sub> − E<sub>L2,3</sub>
+    </p>
+    <p>
+      which depends only on the atom, so it is also element-specific. Auger
+      electrons are low-energy and escape only from the top 1–2 nm, which makes
+      <b>Auger Electron Spectroscopy (AES)</b> extremely surface-sensitive.
+    </p>
+    <div class="key">
+      For <b>light elements</b> the Auger path dominates; for
+      <b>heavy elements</b> the X-ray path dominates. This is why EDS is weak
+      for very light elements and Auger works well for them.
+    </div>
+    <h3>X-ray line names</h3>
+    <table>
+      <tr>
+        <th>Line</th>
+        <th>Transition</th>
+      </tr>
+      <tr>
+        <td>K-alpha</td>
+        <td>L → K (most common, strongest)</td>
+      </tr>
+      <tr>
+        <td>K-beta</td>
+        <td>M → K (higher energy than K-alpha)</td>
+      </tr>
+      <tr>
+        <td>L-alpha / L-beta</td>
+        <td>M → L / N → L</td>
+      </tr>
+      <tr>
+        <td>M-alpha</td>
+        <td>N → M</td>
+      </tr>
+    </table>
+    <p>
+      The letter is the shell that had the vacancy. Alpha means the electron
+      came from the next shell up, and beta means two shells up.
+    </p>
+
+    <h2 id="s3">3. Secondary and backscattered electrons</h2>
+    <h3>Secondary electrons (inelastic)</h3>
+    <ul>
+      <li>
+        A beam electron transfers some energy to a loosely bound outer electron
+        of a sample atom, which is knocked out.
+      </li>
+      <li>
+        The beam electron continues, slightly deflected and with less energy
+        ("inelastically scattered").
+      </li>
+      <li>
+        SEs are very slow (&lt; 50 eV), so only those created within a few
+        nanometres of the surface escape.
+      </li>
+      <li>
+        Result: the best resolution and surface detail. Edges, textures and
+        particles look sharp.
+      </li>
+    </ul>
+    <h3>Backscattered electrons (elastic)</h3>
+    <ul>
+      <li>
+        A beam electron is deflected by nuclei, often through many scattering
+        events, until it heads back out of the surface.
+      </li>
+      <li>
+        Collisions with nuclei are elastic, so BSEs keep much of their energy.
+      </li>
+      <li>
+        Heavier atoms (more protons) deflect more strongly, so they backscatter
+        more and look <b>brighter</b>. This is atomic-number (Z) contrast.
+      </li>
+      <li>
+        BSEs come from deeper, so their resolution is lower than SE, but they
+        show composition differences.
+      </li>
+    </ul>
+
+    <h2 id="s4">4. Interaction volume and escape depths</h2>
+    <p>
+      Each signal is generated throughout the interaction volume, but only some
+      can escape from deep inside.
+    </p>
+    <table>
+      <tr>
+        <th>Signal</th>
+        <th>Approximate escape depth</th>
+        <th>Why</th>
+      </tr>
+      <tr>
+        <td>Auger electrons</td>
+        <td>~1 nm</td>
+        <td>Very low energy, absorbed almost immediately</td>
+      </tr>
+      <tr>
+        <td>Secondary electrons</td>
+        <td>A few nm (up to tens of nm in insulators)</td>
+        <td>Low energy; only those near the surface escape</td>
+      </tr>
+      <tr>
+        <td>Backscattered electrons</td>
+        <td>~1 µm</td>
+        <td>High energy, can travel back out from deeper</td>
+      </tr>
+      <tr>
+        <td>X-rays (characteristic, continuum, fluorescent)</td>
+        <td>~µm (whole volume)</td>
+        <td>Photons pass through material easily</td>
+      </tr>
+    </table>
+    <div class="key">
+      The deeper a signal comes from, the wider the region it represents,
+      because the pear shape broadens with depth. Auger and SE give the best
+      spatial resolution, BSE medium, and EDS the poorest (around a micrometre).
+    </div>
+    <p>
+      The interaction volume grows deeper and larger with
+      <b>higher beam energy</b>, and becomes smaller and rounder in
+      <b>higher-Z materials</b>, which scatter more strongly. Signals leaving
+      the bottom of a sample (transmitted electrons, diffraction, EELS) exist
+      only for very thin TEM samples.
+    </p>
+
+    <h2 id="s5">5. E-beam lithography and the proximity effect</h2>
+    <p>
+      In electron-beam lithography, a thin resist (such as PMMA) on a substrate
+      (such as silicon) is chemically changed wherever the beam deposits energy.
+      The same scattering that produces imaging signals now blurs the written
+      pattern.
+    </p>
+    <h3>Forward scattering</h3>
+    <ul>
+      <li>
+        Electrons undergo many small-angle deflections in the resist, which
+        broadens the beam with depth.
+      </li>
+      <li>These electrons do most of the useful exposure.</li>
+      <li>
+        Worse with thicker resist and lower beam energy; high-voltage tools
+        (50–100 kV) reduce it.
+      </li>
+    </ul>
+    <h3>Backscattering</h3>
+    <ul>
+      <li>
+        Electrons that reach the substrate occasionally undergo large-angle
+        scattering and come back up through the resist, often micrometres away
+        from the beam.
+      </li>
+      <li>They expose resist where it wasn't intended.</li>
+    </ul>
+    <h3>Proximity effect</h3>
+    <p>
+      The dose a feature receives includes backscattered electrons from
+      neighbouring features. Dense patterns get extra dose and can widen or
+      merge, while isolated features may be underexposed.
+      <b>Proximity effect correction (PEC)</b> software adjusts the dose or
+      shapes to compensate.
+    </p>
+    <ul>
+      <li>
+        <b>Substrate Z:</b> low-Z substrates backscatter less than high-Z ones.
+      </li>
+      <li>
+        <b>Beam energy:</b> the backscattered <i>fraction</i> barely changes,
+        but its <i>spread</i> does. At high energy it spreads thinly over a wide
+        area (easy to correct); at low energy it concentrates near the feature.
+      </li>
+    </ul>
+
+    <h2 id="s6">6. Scattering angles and energies</h2>
+    <h3>A single elastic collision</h3>
+    <p>Described by screened Rutherford scattering:</p>
+    <p style="text-align: center">
+      dσ/dΩ ∝ Z² / [ E² · (sin²(θ/2) + small screening term)² ]
+    </p>
+    <ul>
+      <li>
+        Extremely <b>forward-peaked</b>: small angles are overwhelmingly more
+        likely.
+      </li>
+      <li>Higher Z makes large-angle scattering more likely.</li>
+      <li>Higher beam energy makes all deflections smaller.</li>
+    </ul>
+    <table>
+      <tr>
+        <th>Angle θ</th>
+        <th>1°</th>
+        <th>2°</th>
+        <th>5°</th>
+        <th>10°</th>
+        <th>20°</th>
+        <th>45°</th>
+        <th>90°</th>
+        <th>135°</th>
+        <th>180°</th>
+      </tr>
+      <tr>
+        <td>Relative probability (illustrative)</td>
+        <td>~860,000</td>
+        <td>~590,000</td>
+        <td>~120,000</td>
+        <td>~13,500</td>
+        <td>~1,000</td>
+        <td>~46</td>
+        <td>~4</td>
+        <td>~1.4</td>
+        <td>1</td>
+      </tr>
+    </table>
+    <p>
+      Inelastic scattering deflects by even smaller angles (a fraction of a
+      degree); its main effect is energy loss.
+    </p>
+    <h3>From one collision to many</h3>
+    <p>
+      Small deflections add up like a random walk. Near the entry point the beam
+      stays narrow; deeper in, directions randomize and the beam balloons into
+      the interaction volume. A BSE usually isn't one 180° bounce; its many
+      small turns add up to a U-turn. Backscatter fraction η rises with Z:
+      roughly carbon ~6%, silicon ~16%, copper ~30%, gold ~50%, and it barely
+      depends on beam energy.
+    </p>
+    <h3>Is energy a function of angle? No.</h3>
+    <ul>
+      <li>
+        <b>Single elastic collision:</b> the nucleus is thousands of times
+        heavier, so almost no energy is lost at any angle (like a ping-pong ball
+        off a bowling ball).
+      </li>
+      <li>
+        <b>Many collisions:</b> energy is lost steadily along the path, so exit
+        energy depends on <b>how far the electron travelled</b>, not its exit
+        angle. BSEs have a broad energy spectrum; for heavy elements it peaks
+        around 0.8–0.9 E<sub>0</sub>.
+      </li>
+    </ul>
+    <h3>What separates SE from BSE? An energy convention</h3>
+    <p>
+      Physically, a BSE is a beam electron that came back, and an SE is one of
+      the sample's own electrons. Since electrons are identical, the practical
+      rule is: <b>below 50 eV = SE, above 50 eV = BSE</b>. Direction only
+      decides which surface it leaves through (back out the top = backscattered;
+      out the far side of a thin sample = transmitted).
+    </p>
+    <table>
+      <tr>
+        <th>Type</th>
+        <th>Produced by</th>
+        <th>Character</th>
+      </tr>
+      <tr>
+        <td>SE1</td>
+        <td>Incoming beam at the entry point</td>
+        <td>Sharp, high-resolution detail</td>
+      </tr>
+      <tr>
+        <td>SE2</td>
+        <td>Exiting BSEs near the surface</td>
+        <td>Wider area, some Z contrast</td>
+      </tr>
+      <tr>
+        <td>SE3</td>
+        <td>BSEs hitting chamber walls or the lens</td>
+        <td>Background</td>
+      </tr>
+    </table>
+    <h3>Can SEs leave from the bottom? Yes, in thin samples</h3>
+    <p>
+      SEs aren't reflected; they're created along the beam path and fly in all
+      directions. They escape from any surface they're created within a few nm
+      of. In bulk samples, the beam never gets near the bottom. In thin TEM
+      films, SEs come out of both surfaces.
+    </p>
+
+    <h2 id="s7">7. How an SEM forms an image</h2>
+    <p>
+      An SEM image is not a photograph; there is no camera. The beam is parked
+      on one point, a detector measures how much signal comes out (a single
+      number), that number becomes one pixel's brightness, and the beam moves
+      on, line by line. <b>Position comes from where the beam points</b>; the
+      detector only reports "how many".
+    </p>
+    <div class="fig">
+      <svg
+        viewBox="0 0 680 475"
+        role="img"
+        aria-label="SEM chamber detector layout"
+      >
+        <defs>
+          <marker
+            id="mT"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path
+              d="M2 1L8 5L2 9"
+              fill="none"
+              stroke="#1D9E75"
+              stroke-width="1.5"
+            />
+          </marker>
+          <marker
+            id="mC"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path
+              d="M2 1L8 5L2 9"
+              fill="none"
+              stroke="#D85A30"
+              stroke-width="1.5"
+            />
+          </marker>
+          <marker
+            id="mA"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path
+              d="M2 1L8 5L2 9"
+              fill="none"
+              stroke="#BA7517"
+              stroke-width="1.5"
+            />
+          </marker>
+        </defs>
+        <polygon
+          points="250,30 430,30 380,120 300,120"
+          fill="#F1EFE8"
+          stroke="#888780"
+        />
+        <text class="th" x="340" y="68" text-anchor="middle">
+          Electron column
+        </text>
+        <line
+          x1="340"
+          y1="120"
+          x2="340"
+          y2="328"
+          stroke="#EF9F27"
+          stroke-width="3"
+        />
+        <rect
+          x="292"
+          y="136"
+          width="38"
+          height="14"
+          rx="3"
+          fill="#FAECE7"
+          stroke="#D85A30"
+        />
+        <rect
+          x="350"
+          y="136"
+          width="38"
+          height="14"
+          rx="3"
+          fill="#FAECE7"
+          stroke="#D85A30"
+        />
+        <text class="ts" x="400" y="147">BSE detector (ring around beam)</text>
+        <line
+          x1="340"
+          y1="330"
+          x2="314"
+          y2="154"
+          stroke="#D85A30"
+          stroke-width="1.5"
+          marker-end="url(#mC)"
+        />
+        <line
+          x1="340"
+          y1="330"
+          x2="366"
+          y2="154"
+          stroke="#D85A30"
+          stroke-width="1.5"
+          marker-end="url(#mC)"
+        />
+        <path
+          d="M334 330 Q 300 250 214 262"
+          fill="none"
+          stroke="#1D9E75"
+          stroke-width="1.5"
+          marker-end="url(#mT)"
+        />
+        <path
+          d="M322 330 Q 260 320 214 278"
+          fill="none"
+          stroke="#1D9E75"
+          stroke-width="1.5"
+          marker-end="url(#mT)"
+        />
+        <path
+          d="M348 326 L362 314 L368 320 L382 308 L388 314 L402 302 L408 308 L422 296 L428 302 L442 290 L448 296 L466 280"
+          fill="none"
+          stroke="#BA7517"
+          stroke-width="1.5"
+          marker-end="url(#mA)"
+        />
+        <rect
+          x="40"
+          y="230"
+          width="170"
+          height="56"
+          rx="8"
+          fill="#E1F5EE"
+          stroke="#0F6E56"
+        />
+        <text class="th" x="125" y="254" text-anchor="middle">SE detector</text>
+        <text class="ts" x="125" y="272" text-anchor="middle">
+          Positive grid on front
+        </text>
+        <rect
+          x="470"
+          y="230"
+          width="170"
+          height="56"
+          rx="8"
+          fill="#EEEDFE"
+          stroke="#534AB7"
+        />
+        <text class="th" x="555" y="254" text-anchor="middle">
+          EDS detector
+        </text>
+        <text class="ts" x="555" y="272" text-anchor="middle">
+          Measures photon energy
+        </text>
+        <rect
+          x="250"
+          y="330"
+          width="180"
+          height="40"
+          rx="4"
+          fill="#F1EFE8"
+          stroke="#888780"
+        />
+        <text class="t" x="340" y="355" text-anchor="middle">Sample</text>
+        <line
+          x1="150"
+          y1="405"
+          x2="180"
+          y2="405"
+          stroke="#1D9E75"
+          stroke-width="1.5"
+        />
+        <text class="ts" x="190" y="409">
+          Secondary electrons: slow, bent toward the grid
+        </text>
+        <line
+          x1="150"
+          y1="427"
+          x2="180"
+          y2="427"
+          stroke="#D85A30"
+          stroke-width="1.5"
+        />
+        <text class="ts" x="190" y="431">
+          Backscattered electrons: fast, fly in straight lines
+        </text>
+        <path
+          d="M150 449 L156 445 L162 453 L168 445 L174 453 L180 449"
+          fill="none"
+          stroke="#BA7517"
+          stroke-width="1.5"
+        />
+        <text class="ts" x="190" y="453">X-rays: photons, straight lines</text>
+      </svg>
+      <p class="cap">
+        Cross-section of an SEM chamber showing where each detector sits.
+      </p>
+    </div>
+    <ul>
+      <li>
+        <b>SE detector (Everhart–Thornley, on the side):</b> a grid at about
+        +300 V pulls in slow SEs from all directions. Fast BSEs barely bend, so
+        only the few heading straight at it are counted.
+      </li>
+      <li>
+        <b>BSE detector (ring directly above the sample):</b> solid-state,
+        responds only to fast electrons. BSEs travel in straight lines, many
+        straight back up.
+      </li>
+      <li>
+        <b>In-lens SE detector (inside the column):</b> looks straight down the
+        beam; collects mainly SE1, so sharper, more surface-sensitive, with few
+        shadows.
+      </li>
+      <li>
+        <b>EDS detector (on the side, angled):</b> measures the energy of each
+        X-ray photon.
+      </li>
+    </ul>
+    <h3>The lighting analogy</h3>
+    <p>
+      You view the sample from the beam's direction, and the side-mounted SE
+      detector acts like a light source. Faces toward the detector look lit;
+      faces away look shadowed (softly, because the grid pulls some SEs around
+      corners). That's why SEM images look 3D. It also means a bump and a dent
+      can be confused if you don't know where the detector is.
+    </p>
+
+    <h2 id="s8">8. Telling SE, BSE and Auger apart</h2>
+    <p>
+      Two kinds of measurement exist: detectors that <b>count</b> (SE, BSE: make
+      images) and detectors that <b>measure energy</b> (EDS, Auger: identify
+      elements).
+    </p>
+    <ul>
+      <li>
+        <b>SE</b> energies form a broad smear peaking at a few eV, with no
+        element fingerprint.
+      </li>
+      <li>
+        <b>Auger</b> electrons come out at sharp, fixed, element-specific
+        energies, for example carbon ~272 eV, oxygen ~503 eV, silicon ~92 eV.
+      </li>
+    </ul>
+    <div class="fig">
+      <svg
+        viewBox="0 0 680 270"
+        role="img"
+        aria-label="Schematic electron energy spectrum"
+      >
+        <line x1="60" y1="220" x2="640" y2="220" stroke="#888780" />
+        <line x1="60" y1="30" x2="60" y2="220" stroke="#888780" />
+        <path
+          d="M62 218 C 68 60, 82 40, 100 120 C 115 180, 140 190, 190 192 L196 192 L200 180 L204 194 L270 190 L275 178 L280 192 L390 180 L395 168 L400 182 L520 160 C 556 148, 572 146, 586 152 L592 55 L598 152 L620 218"
+          fill="none"
+          stroke="#378ADD"
+          stroke-width="2"
+        />
+        <line
+          x1="140"
+          y1="40"
+          x2="140"
+          y2="218"
+          stroke="#B4B2A9"
+          stroke-dasharray="4 4"
+        />
+        <text class="ts" x="146" y="52">50 eV</text>
+        <text class="ts" x="96" y="32" text-anchor="middle">
+          Secondary electrons
+        </text>
+        <text class="ts" x="290" y="150" text-anchor="middle">Auger peaks</text>
+        <line
+          x1="275"
+          y1="156"
+          x2="275"
+          y2="172"
+          stroke="#888780"
+          stroke-dasharray="2 2"
+        />
+        <line
+          x1="300"
+          y1="156"
+          x2="390"
+          y2="166"
+          stroke="#888780"
+          stroke-dasharray="2 2"
+        />
+        <line
+          x1="270"
+          y1="156"
+          x2="204"
+          y2="176"
+          stroke="#888780"
+          stroke-dasharray="2 2"
+        />
+        <text class="ts" x="460" y="135" text-anchor="middle">
+          BSE background
+        </text>
+        <text class="ts" x="640" y="45" text-anchor="end">
+          Elastic peak at E₀
+        </text>
+        <text class="ts" x="350" y="245" text-anchor="middle">
+          Electron energy (schematic, not to scale)
+        </text>
+        <text class="ts" x="66" y="22">Number of electrons N(E)</text>
+      </svg>
+      <p class="cap">
+        Schematic spectrum of all electrons leaving the surface. Auger peaks are
+        small bumps on a large background, so spectra are often shown
+        differentiated (dN/dE).
+      </p>
+    </div>
+    <ul>
+      <li>
+        An Auger instrument uses an <b>electron energy analyzer</b> that passes
+        one energy at a time and sweeps it to build the spectrum.
+      </li>
+      <li>
+        Auger peaks stay fixed when the beam energy changes; the elastic BSE
+        peak moves with E<sub>0</sub>.
+      </li>
+      <li>
+        Some Auger lines lie below 50 eV and sit on the SE hump, where they are
+        hard to pick out.
+      </li>
+      <li>
+        In an ordinary SEM, Auger electrons are simply counted along with SEs or
+        BSEs and never identified. AES is usually a separate instrument under
+        ultra-high vacuum.
+      </li>
+    </ul>
+    <table>
+      <tr>
+        <th></th>
+        <th>BSE</th>
+        <th>EDS (X-rays)</th>
+        <th>Auger (AES)</th>
+      </tr>
+      <tr>
+        <td>Identifies elements?</td>
+        <td>No, only "heavier vs lighter"</td>
+        <td>Yes</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td>Best for</td>
+        <td>Contrast across all Z</td>
+        <td>Medium and heavy elements; weak for very light ones; no H or He</td>
+        <td>Light elements and surfaces; no H or He</td>
+      </tr>
+      <tr>
+        <td>Depth</td>
+        <td>~1 µm</td>
+        <td>~1 µm</td>
+        <td>1–2 nm</td>
+      </tr>
+    </table>
+
+    <h2 id="s9">
+      9. Composition vs topography, and the segmented BSE detector
+    </h2>
+    <p>
+      <b>Topography</b> is the shape of the surface: hills, valleys, slopes,
+      edges. <b>Composition</b> is what the material is made of at each spot. A
+      rough piece of pure copper has lots of topography and uniform composition;
+      a polished two-phase alloy is flat but has varying composition.
+    </p>
+    <h3>Brightness is not height</h3>
+    <p>
+      Each pixel is one brightness value. It responds to slope, edges, shadowing
+      and material, not absolute height; a high plateau and a valley floor can
+      look identical. You see shape through shading, as in a photograph. For
+      real heights, use stereo pairs (two images a few degrees apart in tilt) or
+      AFM/profilometry. "Surface-sensitive" means the signal comes from the top
+      few nm, so thin films and fine textures show up instead of being washed
+      out by deeper material.
+    </p>
+    <h3>Why tilted faces look brighter in SE images</h3>
+    <p>
+      SEs escape only from a thin layer near the surface. A beam entering a
+      tilted face travels a longer distance inside that layer, so more SEs
+      escape. The yield rises roughly as 1/cos θ (about double at 60°). Edges
+      are the extreme case.
+    </p>
+    <h3>Why BSEs behave differently</h3>
+    <p>
+      On a flat surface, BSEs leave mostly straight up toward the ring detector.
+      On a tilted face, slightly more come out, but they are thrown sideways,
+      away from the beam's direction. Whether that face looks brighter depends
+      on <b>where the detector is</b>. For SEs, tilt changes
+      <i>how many</i> escape; for BSEs, it changes <i>where they go</i>.
+    </p>
+    <h3>A+B and A−B</h3>
+    <div class="fig">
+      <svg
+        viewBox="0 0 680 296"
+        role="img"
+        aria-label="Segmented BSE detector sum and difference"
+      >
+        <defs>
+          <marker
+            id="mC2"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path
+              d="M2 1L8 5L2 9"
+              fill="none"
+              stroke="#D85A30"
+              stroke-width="1.5"
+            />
+          </marker>
+        </defs>
+        <text class="th" x="92" y="24" text-anchor="middle">Flat silicon</text>
+        <text class="th" x="257" y="24" text-anchor="middle">Flat gold</text>
+        <text class="th" x="422" y="24" text-anchor="middle">
+          Slope facing A
+        </text>
+        <text class="th" x="587" y="24" text-anchor="middle">
+          Slope facing B
+        </text>
+        <g fill="#FAECE7" stroke="#D85A30">
+          <rect x="30" y="52" width="48" height="16" rx="3" />
+          <rect x="106" y="52" width="48" height="16" rx="3" />
+          <rect x="195" y="52" width="48" height="16" rx="3" />
+          <rect x="271" y="52" width="48" height="16" rx="3" />
+          <rect x="360" y="52" width="48" height="16" rx="3" />
+          <rect x="436" y="52" width="48" height="16" rx="3" />
+          <rect x="525" y="52" width="48" height="16" rx="3" />
+          <rect x="601" y="52" width="48" height="16" rx="3" />
+        </g>
+        <g class="ts" text-anchor="middle">
+          <text class="ts" x="54" y="64" text-anchor="middle">A</text>
+          <text class="ts" x="130" y="64" text-anchor="middle">B</text>
+          <text class="ts" x="219" y="64" text-anchor="middle">A</text>
+          <text class="ts" x="295" y="64" text-anchor="middle">B</text>
+          <text class="ts" x="384" y="64" text-anchor="middle">A</text>
+          <text class="ts" x="460" y="64" text-anchor="middle">B</text>
+          <text class="ts" x="549" y="64" text-anchor="middle">A</text>
+          <text class="ts" x="625" y="64" text-anchor="middle">B</text>
+        </g>
+        <g stroke="#EF9F27" stroke-width="2.5">
+          <line x1="92" y1="40" x2="92" y2="148" />
+          <line x1="257" y1="40" x2="257" y2="148" />
+          <line x1="422" y1="40" x2="422" y2="148" />
+          <line x1="587" y1="40" x2="587" y2="148" />
+        </g>
+        <rect
+          x="27"
+          y="150"
+          width="130"
+          height="26"
+          fill="#B4B2A9"
+          stroke="#5F5E5A"
+        />
+        <rect
+          x="192"
+          y="150"
+          width="130"
+          height="26"
+          fill="#EF9F27"
+          stroke="#854F0B"
+        />
+        <polygon
+          points="357,170 487,130 487,176 357,176"
+          fill="#B4B2A9"
+          stroke="#5F5E5A"
+        />
+        <polygon
+          points="522,130 652,170 652,176 522,176"
+          fill="#B4B2A9"
+          stroke="#5F5E5A"
+        />
+        <g stroke="#D85A30">
+          <line
+            x1="89"
+            y1="147"
+            x2="56"
+            y2="74"
+            stroke-width="1.5"
+            marker-end="url(#mC2)"
+          />
+          <line
+            x1="95"
+            y1="147"
+            x2="128"
+            y2="74"
+            stroke-width="1.5"
+            marker-end="url(#mC2)"
+          />
+          <line
+            x1="254"
+            y1="147"
+            x2="221"
+            y2="74"
+            stroke-width="4"
+            marker-end="url(#mC2)"
+          />
+          <line
+            x1="260"
+            y1="147"
+            x2="293"
+            y2="74"
+            stroke-width="4"
+            marker-end="url(#mC2)"
+          />
+          <line
+            x1="419"
+            y1="147"
+            x2="386"
+            y2="74"
+            stroke-width="3"
+            marker-end="url(#mC2)"
+          />
+          <line
+            x1="425"
+            y1="147"
+            x2="458"
+            y2="74"
+            stroke-width="1"
+            marker-end="url(#mC2)"
+          />
+          <line
+            x1="584"
+            y1="147"
+            x2="551"
+            y2="74"
+            stroke-width="1"
+            marker-end="url(#mC2)"
+          />
+          <line
+            x1="590"
+            y1="147"
+            x2="623"
+            y2="74"
+            stroke-width="3"
+            marker-end="url(#mC2)"
+          />
+        </g>
+        <text class="ts" x="92" y="200" text-anchor="middle">
+          A = 8 · B = 8
+        </text>
+        <text class="ts" x="257" y="200" text-anchor="middle">
+          A = 24 · B = 24
+        </text>
+        <text class="ts" x="422" y="200" text-anchor="middle">
+          A = 12 · B = 5
+        </text>
+        <text class="ts" x="587" y="200" text-anchor="middle">
+          A = 5 · B = 12
+        </text>
+        <text class="th" x="92" y="226" text-anchor="middle">A+B = 16</text>
+        <text class="th" x="257" y="226" text-anchor="middle">A+B = 48</text>
+        <text class="th" x="422" y="226" text-anchor="middle">A+B = 17</text>
+        <text class="th" x="587" y="226" text-anchor="middle">A+B = 17</text>
+        <text class="th" x="92" y="250" text-anchor="middle">A−B = 0</text>
+        <text class="th" x="257" y="250" text-anchor="middle">A−B = 0</text>
+        <text class="th" x="422" y="250" text-anchor="middle">A−B = +7</text>
+        <text class="th" x="587" y="250" text-anchor="middle">A−B = −7</text>
+        <text class="ts" x="340" y="280" text-anchor="middle">
+          Gray surface = silicon, amber = gold. Arrow thickness = number of BSEs
+          reaching each half.
+        </text>
+      </svg>
+      <p class="cap">
+        Two detector halves, A (left) and B (right), counting backscattered
+        electrons over four surfaces.
+      </p>
+    </div>
+    <ul>
+      <li>
+        <b>Material</b> changes how many BSEs come out in total, so both halves
+        rise together.
+      </li>
+      <li>
+        <b>Slope</b> changes which way they're thrown, so one half gains while
+        the other loses.
+      </li>
+      <li>
+        <b>A + B:</b> gains and losses from slope cancel, leaving the total,
+        which tracks material. This is a <b>composition image</b>.
+      </li>
+      <li>
+        <b>A − B:</b> equal rises from material cancel, leaving the imbalance,
+        which only a slope creates. This is a <b>topography image</b>, with an
+        embossed, lit-from-one-side look.
+      </li>
+    </ul>
+    <div class="key">
+      Analogy: two microphones either side of a speaker. Turn up the volume and
+      both get louder (sum = volume). The speaker steps left and the left one
+      gets louder while the right gets quieter (difference = position).
+    </div>
+    <p>
+      The separation isn't perfect: slopes raise the total slightly (17 vs 16),
+      and slopes on heavy materials give a bigger difference because there are
+      more electrons to redistribute.
+    </p>
+
+    <h2 id="s10">
+      10. Primary electrons in imaging; bright field and dark field
+    </h2>
+    <p>Primary (beam) electrons are used in imaging in several ways:</p>
+    <ul>
+      <li>
+        <b>BSEs are primary electrons</b> that turned around, so every BSE image
+        is made from primaries.
+      </li>
+      <li>
+        The primary beam defines the image: its position sets the pixel, its
+        spot size largely sets resolution, its energy sets probing depth.
+      </li>
+      <li>
+        In <b>TEM/STEM</b>, transmitted primaries form the image: unscattered
+        ones give bright field, moderately scattered ones give dark field,
+        high-angle ones give HAADF (strong Z contrast), and those with specific
+        energy losses are analysed by EELS.
+      </li>
+      <li>
+        Diffracted primaries reveal crystal structure: diffraction patterns in
+        TEM, and EBSD (diffraction of BSEs) in SEM for grain orientation maps.
+      </li>
+      <li>
+        Primaries absorbed by the sample flow to ground; measuring that current
+        gives a specimen-current image.
+      </li>
+    </ul>
+    <h3>Bright field vs dark field</h3>
+    <table>
+      <tr>
+        <th></th>
+        <th>Bright field</th>
+        <th>Dark field</th>
+      </tr>
+      <tr>
+        <td>What's collected</td>
+        <td>The direct, unscattered beam</td>
+        <td>Only scattered electrons; direct beam blocked</td>
+      </tr>
+      <tr>
+        <td>Empty background</td>
+        <td>Bright</td>
+        <td>Dark</td>
+      </tr>
+      <tr>
+        <td>Objects that scatter</td>
+        <td>Dark</td>
+        <td>Bright</td>
+      </tr>
+    </table>
+    <p>
+      Analogy: dust is invisible against a bright window, but glows in a sunbeam
+      crossing a dark room. In TEM, an aperture selects the direct beam or one
+      diffracted beam; in STEM, a small on-axis detector gives bright field and
+      ring-shaped detectors around it give dark field (HAADF collects very high
+      angles, dominated by heavy atoms). BF and DF images are roughly
+      contrast-reversed.
+    </p>
+
+    <h2 id="s11">11. Sample alignment and tolerances</h2>
+    <p>For ordinary imaging, perfect perpendicular alignment isn't needed:</p>
+    <ul>
+      <li>
+        The beam converges at a tiny angle (a few milliradians), giving a
+        <b>huge depth of field</b>, often hundreds of micrometres at moderate
+        magnification.
+      </li>
+      <li>
+        Samples are often tilted deliberately for more SE signal and better 3D
+        appearance; EBSD needs about 70°.
+      </li>
+    </ul>
+    <h3>Where tilt matters</h3>
+    <p>
+      <b>Measuring dimensions:</b> a length across the tilt direction appears
+      shortened by cos θ.
+    </p>
+    <table>
+      <tr>
+        <th>Tilt</th>
+        <th>1°</th>
+        <th>5°</th>
+        <th>10°</th>
+      </tr>
+      <tr>
+        <td>Length error</td>
+        <td>~0.015%</td>
+        <td>~0.4%</td>
+        <td>~1.5%</td>
+      </tr>
+    </table>
+    <p>
+      <b>Quantitative EDS:</b> needs a flat sample at the calibrated take-off
+      angle (typically 30–40°); roughness can shadow X-rays and change
+      absorption.
+    </p>
+    <p>
+      <b>E-beam lithography:</b> height matters most. The beam must be focused
+      at the resist surface, and because it is deflected from a pivot above the
+      sample, a height error shifts and scales the written pattern. Tools
+      measure wafer height (often with a laser height sensor) and correct focus
+      and deflection, and use alignment marks to place each layer over the last.
+    </p>
+
+    <h2 id="s12">12. Same sample, different signals (simulation)</h2>
+    <p>
+      Simulated sample: a silicon wafer with a silicon dome (shape only), a
+      flush gold inlay (material only), a gold particle (both), three tiny gold
+      particles, a scratch, and a 2 nm carbon film over part of the inlay.
+      Choose any two signals to compare. This is a simplified model; the trends
+      are real but exact appearance depends on beam energy, materials and
+      instrument.
+    </p>
+    <div class="fig">
+      <div class="sim">
+        <div class="pn">
+          <select id="s0"></select
+          ><canvas id="c0" width="180" height="180"></canvas>
+          <p id="p0"></p>
+        </div>
+        <div class="pn">
+          <select id="s1"></select
+          ><canvas id="c1" width="180" height="180"></canvas>
+          <p id="p1"></p>
+        </div>
+      </div>
+    </div>
+    <p>
+      <b>Pairs worth comparing:</b> sample vs SE (shape visible, inlay barely);
+      SE vs BSE A+B (topography vs composition swap); BSE A+B vs A−B (same
+      detector, opposite information); EDS gold vs Auger gold (blurred bulk vs
+      sharp surface-only); Auger carbon vs everything else (only Auger sees the
+      2 nm film); SE side vs SE in-lens (detector position changes lighting).
+    </p>
+
+    <h2 id="s12b">12b. Real micrographs</h2>
+    <p>
+      Real instruments mix all the effects together, so compare these with the
+      simulation above. Openly licensed images are shown here (download them
+      into the <code>images</code> folder); the rest are linked to their
+      original pages.
+    </p>
+
+    <h3>SE vs BSE on the same area</h3>
+    <div class="fig">
+      <img
+        src="images/SEM_SE_vs_BE_Zr_Al.png"
+        alt="Image not found: download it from the source link below and save it in the images folder"
+        style="width: 100%; max-width: 620px; display: block"
+      />
+      <p class="cap">
+        The same zirconium–aluminium sample imaged in two SEM modes, SE and BSE.
+        Zirconium (Z = 40) is much heavier than aluminium (Z = 13), so expect
+        Zr-rich areas to look brighter in the BSE half, while the SE half shows
+        surface relief. Public domain.
+        <a href="https://Www.Wikipedia.org/wiki/File:SEM_SE_vs_BE_Zr_Al.png"
+          >Source: Wikipedia</a
+        >
+      </p>
+    </div>
+    <ul>
+      <li>
+        <a
+          href="https://tescan.com/news/sem-detectors-secondary-backscattered-electrons"
+          >Tescan: battery cathode, SE vs BSE of the same region</a
+        >
+      </li>
+      <li>
+        <a href="https://support.imaps.aber.ac.uk/ruw/teach/334/sem.php"
+          >Aberystwyth University: cubic boron nitride crystals, SE vs BSE</a
+        >
+      </li>
+      <li>
+        <a
+          href="https://itg.beckman.illinois.edu/galleries/gallery/images/default-source/gallery-images/comparison-of-backscatter-and-secondary-imaging-using-the-sem"
+          >Beckman Institute (Illinois): diatomaceous earth, BSE vs SE</a
+        >
+      </li>
+      <li>
+        <a
+          href="https://www.hitachi-hightech.com/file/global/pdf/sinews/technical_explanation/07071.pdf"
+          >Hitachi (PDF): BSE, SE and mixed images of the same fields</a
+        >
+      </li>
+    </ul>
+
+    <h3>Full BSE vs topographic BSE vs SE (A+B vs A−B in practice)</h3>
+    <ul>
+      <li>
+        <a
+          href="https://www.thermofisher.com/blog/materials/sem-signal-types-electrons-and-the-information-they-provide/"
+          >Thermo Fisher: a leaf imaged with full BSE, topography BSE, and SE
+          detectors; also shows typical detector positions</a
+        >
+      </li>
+    </ul>
+
+    <h3>SE, BSE and EDS maps together</h3>
+    <ul>
+      <li>
+        <a
+          href="https://glass.rutgers.edu/sites/default/files/uploads/virtual/dir.cullity/B-ch.2-SEM-TEM-SPM.pdf"
+          >Textbook chapter (PDF, Rutgers): Pb-Sn solder with SE at 25 and 5
+          keV, BSE, EDS spectrum and elemental maps</a
+        >
+      </li>
+    </ul>
+
+    <h3>TEM bright field vs dark field</h3>
+    <div class="fig" style="display: flex; flex-wrap: wrap; gap: 12px">
+      <img
+        src="images/Paper_Micrograph_Bright.png"
+        alt="Bright-field image not found: download it from the source link below"
+        style="flex: 1 1 260px; max-width: 100%"
+      />
+      <img
+        src="images/Paper_Micrograph_Dark.png"
+        alt="Dark-field image not found: download it from the source link below"
+        style="flex: 1 1 260px; max-width: 100%"
+      />
+      <p class="cap" style="flex-basis: 100%">
+        Tissue paper in bright field (left) and dark field (right). Regions that
+        scatter strongly are dark in bright field and bright in dark field.
+        Images by Bobby Gaston and Han Le, LibreTexts, CC BY-SA.
+        <a
+          href="https://chem.libretexts.org/Courses/Franklin_and_Marshall_College/Introduction_to_Materials_Characterization__CHM_412_Collaborative_Text/Electron_and_Probe_Microscopy/TEM%3A_Bright_field_versus_dark_field"
+          >Source: LibreTexts</a
+        >
+      </p>
+    </div>
+    <ul>
+      <li>
+        <a
+          href="https://chem.libretexts.org/Courses/Franklin_and_Marshall_College/Introduction_to_Materials_Characterization__CHM_412_Collaborative_Text/Electron_and_Probe_Microscopy/Transmission_electron_microscopy_(TEM)%3A_TEM_versus_STEM_and_HAADF"
+          >LibreTexts: Pt nanoparticles, HAADF vs bright field, plus
+          BF/ADF/HAADF detector angles</a
+        >
+      </li>
+      <li>
+        <a
+          href="https://bobleesj.github.io/electron-microscopy/talos-bf-df/index.html"
+          >Instrument guide: matched BF and DF images of the same area, showing
+          inverted contrast</a
+        >
+      </li>
+    </ul>
+
+    <h2 id="s13">13. Quick reference</h2>
+    <table>
+      <tr>
+        <th>Question asked</th>
+        <th>Detector</th>
+        <th>What you learn</th>
+      </tr>
+      <tr>
+        <td>How many electrons come out here?</td>
+        <td>SE detector</td>
+        <td>Topography (slopes, edges, texture), best resolution</td>
+      </tr>
+      <tr>
+        <td>How many electrons come out here?</td>
+        <td>BSE detector</td>
+        <td>Composition contrast (heavier = brighter); A−B gives topography</td>
+      </tr>
+      <tr>
+        <td>What energy does each photon carry?</td>
+        <td>EDS</td>
+        <td>Which elements are present, ~µm depth</td>
+      </tr>
+      <tr>
+        <td>What energy does each electron carry?</td>
+        <td>Auger analyzer</td>
+        <td>Which elements are on the top 1–2 nm</td>
+      </tr>
+      <tr>
+        <td>What passes through a thin sample?</td>
+        <td>TEM/STEM detectors</td>
+        <td>Structure, diffraction, Z contrast, bonding (EELS)</td>
+      </tr>
+    </table>
+
+    <script>
+      const N = 180;
+      function rng(s) {
+        return () => {
+          s |= 0;
+          s = (s + 0x6d2b79f5) | 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const R = rng(7);
+      function dome(u, v, cx, cy, r, h) {
+        const q = ((u - cx) ** 2 + (v - cy) ** 2) / (r * r);
+        return q < 1 ? h * Math.sqrt(1 - q) : 0;
+      }
+      function segD(u, v, ax, ay, bx, by) {
+        const px = bx - ax,
+          py = by - ay,
+          t = Math.max(
+            0,
+            Math.min(1, ((u - ax) * px + (v - ay) * py) / (px * px + py * py)),
+          );
+        return Math.hypot(u - ax - t * px, v - ay - t * py);
+      }
+      const M = N * N,
+        H = new Float32Array(M),
+        AU = new Float32Array(M),
+        FI = new Float32Array(M);
+      const tiny = [
+        [0.58, 0.62],
+        [0.66, 0.56],
+        [0.62, 0.72],
+      ];
+      for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+          const u = (x + 0.5) / N,
+            v = (y + 0.5) / N,
+            i = y * N + x;
+          let h = dome(u, v, 0.25, 0.3, 0.13, 0.09),
+            a = 0;
+          const p = dome(u, v, 0.28, 0.74, 0.1, 0.1);
+          if (p > 0) {
+            h += p;
+            a = 1;
+          }
+          for (const [c, d] of tiny) {
+            const t = dome(u, v, c, d, 0.018, 0.018);
+            if (t > 0) {
+              h += t;
+              a = 1;
+            }
+          }
+          if (u > 0.55 && u < 0.85 && v > 0.12 && v < 0.42) a = 1;
+          h -=
+            0.04 * Math.max(0, 1 - segD(u, v, 0.48, 0.92, 0.95, 0.72) / 0.025);
+          H[i] = h * N;
+          AU[i] = a;
+          FI[i] = u > 0.72 && u < 0.95 && v > 0.28 && v < 0.55 ? 1 : 0;
+        }
+      const at = (x, y) =>
+        H[
+          Math.min(N - 1, Math.max(0, y)) * N + Math.min(N - 1, Math.max(0, x))
+        ];
+      const GX = new Float32Array(M),
+        GY = new Float32Array(M);
+      for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+          const i = y * N + x;
+          GX[i] = (at(x + 1, y) - at(x - 1, y)) / 2;
+          GY[i] = (at(x, y + 1) - at(x, y - 1)) / 2;
+        }
+      const se = new Float32Array(M),
+        inl = new Float32Array(M),
+        bs = new Float32Array(M),
+        bd = new Float32Array(M),
+        eds = new Float32Array(M),
+        aa = new Float32Array(M),
+        ac = new Float32Array(M);
+      const dx = -0.94,
+        dy = -0.33,
+        tE = Math.tan(Math.PI / 6);
+      for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+          const i = y * N + x,
+            gx = GX[i],
+            gy = GY[i],
+            m = Math.sqrt(1 + gx * gx + gy * gy),
+            sec = Math.min(Math.sqrt(1 + Math.min(gx * gx + gy * gy, 12)), 3.5),
+            face = (-gx * dx - gy * dy) / m;
+          let sh = 0;
+          for (let k = 1; k < 45; k++) {
+            const xs = Math.round(x + dx * k),
+              ys = Math.round(y + dy * k);
+            if (xs < 0 || ys < 0 || xs >= N || ys >= N) break;
+            if (H[ys * N + xs] > H[i] + k * tE) {
+              sh = 1;
+              break;
+            }
+          }
+          const eta = AU[i] ? 0.487 : 0.164,
+            mat = 1 + 0.18 * AU[i];
+          se[i] =
+            sec * (1 + 0.6 * face) * (sh ? 0.55 : 1) * mat * (FI[i] ? 0.88 : 1);
+          inl[i] = Math.pow(sec, 0.85) * mat * (FI[i] ? 0.8 : 1);
+          bs[i] = eta * (1 + 0.25 * (Math.min(sec, 3) - 1));
+          bd[i] = 0.5 + (0.45 * Math.tanh(gx * 0.9) * eta) / 0.487;
+          eds[i] = AU[i];
+          aa[i] = AU[i] * (1 - FI[i]);
+          ac[i] = FI[i];
+        }
+      function blur(a, s) {
+        const r = Math.ceil(3 * s),
+          k = [];
+        let sum = 0;
+        for (let j = -r; j <= r; j++) {
+          const w = Math.exp((-j * j) / (2 * s * s));
+          k.push(w);
+          sum += w;
+        }
+        k.forEach((w, j) => (k[j] = w / sum));
+        const t = new Float32Array(M),
+          o = new Float32Array(M);
+        for (let y = 0; y < N; y++)
+          for (let x = 0; x < N; x++) {
+            let v = 0;
+            for (let j = -r; j <= r; j++)
+              v += k[j + r] * a[y * N + Math.min(N - 1, Math.max(0, x + j))];
+            t[y * N + x] = v;
+          }
+        for (let y = 0; y < N; y++)
+          for (let x = 0; x < N; x++) {
+            let v = 0;
+            for (let j = -r; j <= r; j++)
+              v += k[j + r] * t[Math.min(N - 1, Math.max(0, y + j)) * N + x];
+            o[y * N + x] = v;
+          }
+        return o;
+      }
+      function auto(a) {
+        const s = Float32Array.from(a).sort(),
+          lo = s[Math.floor(0.01 * M)],
+          hi = s[Math.floor(0.995 * M)];
+        return a.map((v) => 0.05 + (0.93 * (v - lo)) / (hi - lo || 1));
+      }
+      function noise(a, amp) {
+        return a.map((v) =>
+          Math.max(0, Math.min(1, v + (R() + R() + R() - 1.5) * amp)),
+        );
+      }
+      const maps = {
+        se: noise(auto(blur(se, 0.6)), 0.05),
+        inlens: noise(auto(blur(inl, 0.5)), 0.05),
+        bsesum: noise(auto(blur(bs, 1.2)), 0.05),
+        bsediff: noise(blur(bd, 1), 0.04),
+        edsau: noise(blur(eds, 10), 0.16),
+        augau: noise(blur(aa, 0.8), 0.22),
+        augc: noise(blur(ac, 0.8), 0.22),
+      };
+      const cols = {
+        edsau: [239, 159, 39],
+        augau: [239, 159, 39],
+        augc: [93, 202, 165],
+      };
+      function img(key) {
+        const d = new ImageData(N, N);
+        if (key === "truth") {
+          for (let i = 0; i < M; i++) {
+            const x = i % N,
+              y = (i / N) | 0,
+              gx = GX[i],
+              gy = GY[i],
+              m = Math.sqrt(1 + gx * gx + gy * gy),
+              dot = (0.5 * gx + 0.55 * gy + 0.67) / m,
+              sh = Math.max(0.35, Math.min(1.25, dot / 0.67)) * 0.85;
+            let c = AU[i] ? [227, 179, 65] : [150, 170, 190];
+            c = c.map((v) => v * sh);
+            if (FI[i]) {
+              const f = (x + y) % 6 < 2 ? 0.7 : 0.45;
+              c = c.map((v) => v * (1 - f) + 44 * f);
+            }
+            d.data[4 * i] = c[0];
+            d.data[4 * i + 1] = c[1];
+            d.data[4 * i + 2] = c[2];
+            d.data[4 * i + 3] = 255;
+          }
+          return d;
+        }
+        const a = maps[key],
+          c = cols[key];
+        for (let i = 0; i < M; i++) {
+          const v = a[i];
+          d.data[4 * i] = c ? c[0] * v : v * 255;
+          d.data[4 * i + 1] = c ? c[1] * v : v * 255;
+          d.data[4 * i + 2] = c ? c[2] * v : v * 255;
+          d.data[4 * i + 3] = 255;
+        }
+        return d;
+      }
+      const modes = [
+        ["truth", "What is really there"],
+        ["se", "SE, side detector"],
+        ["inlens", "SE, in-lens detector"],
+        ["bsesum", "BSE, A+B (composition)"],
+        ["bsediff", "BSE, A\u2212B (topography)"],
+        ["edsau", "EDS map: gold"],
+        ["augau", "Auger map: gold"],
+        ["augc", "Auger map: carbon"],
+      ];
+      const cap = {
+        truth:
+          "Silicon wafer (blue-gray) with: a silicon dome (shape only, top left), a flush polished gold inlay (material only, top right), a gold particle (shape and material, bottom left), three tiny gold particles, a scratch, and a 2 nm carbon film (hatched) over part of the inlay.",
+        se: "Shape dominates. Slopes and edges glow, faces toward the detector (on the left) look lit, and far sides fall in shadow. The flat gold inlay is only slightly brighter than silicon. The carbon film shows faintly.",
+        inlens:
+          "Looking straight down the beam: no directional lighting or shadows, but edges still glow. Most surface-sensitive, so the thin carbon film stands out more clearly.",
+        bsesum:
+          "Material dominates. Everything gold is bright whatever its shape, and the silicon dome almost disappears. The 2 nm carbon film is invisible, far too thin to affect backscattering.",
+        bsediff:
+          "Composition cancels, so the flat gold inlay vanishes. Only slopes remain, bright on one side and dark on the other, like an embossed relief.",
+        edsau:
+          "Names the element as gold, but blurred over the large X-ray interaction volume. The tiny particles smear into a faint haze, and gold under the carbon film is still detected.",
+        augau:
+          "Also names gold, but only from the top 1\u20132 nm. Gold under the carbon film is hidden. Sharper than EDS but noisier.",
+        augc: "Only Auger clearly reveals the 2 nm carbon film and identifies it as carbon. EDS and BSE would miss it entirely.",
+      };
+      function setup(n, def) {
+        const s = document.getElementById("s" + n),
+          c = document.getElementById("c" + n).getContext("2d"),
+          p = document.getElementById("p" + n);
+        modes.forEach(([k, l]) => {
+          const o = document.createElement("option");
+          o.value = k;
+          o.textContent = l;
+          s.appendChild(o);
+        });
+        s.value = def;
+        const draw = () => {
+          c.putImageData(img(s.value), 0, 0);
+          p.textContent = cap[s.value];
+        };
+        s.addEventListener("change", draw);
+        draw();
+      }
+      setup(0, "truth");
+      setup(1, "se");
+    </script>
+  </body>
+</html>

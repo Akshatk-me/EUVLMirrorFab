@@ -174,8 +174,18 @@ This is the most important single insight in the defect study.
 
 Known gaps in the code as handed over. Each is a real contribution:
 
-1. **Transmission / energy conservation** — not implemented, not tested (B4).
-2. **`field_profile` derivation unverified** (B7). Possible bug.
+1. ~~**Transmission / energy conservation** — not implemented, not tested
+   (B4).~~ **Done, 2026-11-23.** `tmm.transmission_amplitude` and
+   `tmm.energy_balance`, with seven tests. See `studies/audit-log.md`.
+2. ~~**`field_profile` derivation unverified** (B7). Possible bug.~~
+   **It was a bug — two, in fact.** The suspicion was right: the missing
+   piece was the one-way propagator between a medium's top (where `A_j`
+   lives) and its bottom (where `rho_j` lives). A second bug dropped `Re(n)`
+   from the absorbed power density. R+T+A read 1.066, now 1 to ~2.5e-8.
+   Derivation written out in the code; findings in `studies/audit-log.md`.
+   **Still worth doing yourself:** re-derive the interface relation from
+   field matching and confirm the code's version, rather than taking the
+   comment on trust. That is the whole point of this file.
 3. **No test that `local_reflectance_map` reduces to `amplitude`** on a flat
    substrate (D4).
 4. **2-D defects** — `defects.py` is 1-D only. Real defects are 2-D, and a

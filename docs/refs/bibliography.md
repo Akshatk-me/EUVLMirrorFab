@@ -95,4 +95,16 @@ Organise your searching around these, not around keywords:
 
 ## Entries
 
-(Add them here as you verify them.)
+Two sources are in `lit/` and indexed in **`lit/INDEX.md`** — [WANG2017]
+(Berkeley thesis, actinic inspection + mask 3D) and [SEKI2012] (SPIE,
+multi-wavelength inspection). That index records full citations, licence
+terms, the chapter/section each number came from, and what each source does
+*not* cover.
+
+It does **not** discharge the rule above. Every number you carry from them
+into the report still has to be checked on the PDF page, and the index marks
+which ones are second-hand within the source itself (Wang's defect-size range
+and roughness values are attributed to his own references, so they are
+citations-of-citations until you open the originals).
+
+Add further entries here in the format above as you verify them.

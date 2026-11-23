@@ -1,0 +1,25 @@
+
+
+# Nano 
+1-100 nm feature study / fabrication for "nano-" label in any science or tech. 
+Properties on this scale are much different from bulk behavior we see. 
+
+Nanofabrication involves fabricating structures themselves in dimensions below 100nm. Possible via fabrication technique called "planar processing" (couldn't find other fabrication techniques on cursory search). 
+
+Planar processing has: i) Pattering ii) Pattern Transfer 
+This can make 2D or 2.5D (i.e. stacks of 2D) planar structures 
+
+Nanostructures: 
+1D: Thin films few atomic layers thin (Commonly made using MBE, ALD)
+3D: Nanoparticles, Carbon nanotubes, Nanowires
+2D or quasi 3D: Layers of 3D structures such as planar transistors, magnetic or photonic elements, nanomechanical elements, etc 
+
+
+# Patterning
+Projection Lithography (mask based) 
+Probe Lithography (probes such as FIB, laser beam, e beam or even solid probes)
+Mold Lithography: Replication of molds done, Nanoimprinting. 
+
+Without patterning, can also rely on self-assembly to build nanostructures.
+
+

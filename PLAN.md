@@ -35,6 +35,20 @@ Three rules that do most of the work:
 
 ---
 
+## On the ten-day calendar
+
+This plan is gate-based on purpose: a date tells you nothing about whether
+Phase 2 is finished. If you need dates to coordinate, map them as Days 1–2 →
+Phases 0–1, Days 3–5 → Phase 2, Days 6–8 → Phase 3, Day 9 → Phase 4, Day 10 →
+Phase 6. Phases 3b and 5 do **not** fit in ten days — drop them explicitly
+rather than half-doing them.
+
+And start Phase 2a on Day 1 *in parallel* with the reading: reproducing the
+ideal stack is an hour's work and it unblocks everything downstream, whereas
+the literature phase will expand to fill whatever time you give it.
+
+---
+
 ## Phase 0 — Set up and orient (short)
 
 **Understand by the end:** why a multilayer is necessary at all, and the
@@ -92,6 +106,30 @@ Key things to pin down with citations
   roughness bands and what each band does optically.
 - Defect densities achieved on blanks, and the historical trend.
 
+Also pin down, because a blank is a mechanical part and not only an optical one
+- **Backside conductive coating** (CrN or similar) and electrostatic
+  chucking: what the coating is for, and what chucking does to flatness and
+  therefore to pattern placement. A blank carries a *flatness* spec, not just
+  a roughness spec — find the number and the reason.
+- **Defect size conventions.** Blank defect counts are quoted in SEVD
+  (spherical-equivalent volume diameter), not height — so a "20 nm defect" is
+  not 20 nm tall. Work out the conversion *before* you compare an inspection
+  spec against your own (height, FWHM) axes, or the printability map will be
+  plotted against the wrong variable.
+- **The defect criterion and its historical trend** — what defect size and
+  density the roadmap demanded, by year, versus what blanks actually achieved.
+  `lit/` has both ends of this: Wang (2017) Fig. 2.3 for the trend since 2012,
+  Seki (2012) for the contemporaneous ITRS numbers.
+
+**Settle figure licensing now, not on Day 10.** Both PDFs in `lit/` carry
+explicit terms: the SPIE paper permits one personal copy and forbids
+redistribution; the Berkeley thesis permits classroom use *with the full
+citation on the page*. For a course deck that is fine, with the citation on
+the slide. Do not build the deck around vendor TEM cross-sections or
+before/after repair micrographs whose terms you have not checked — redraw them
+as schematics, which is a better figure anyway because you choose what it
+emphasises.
+
 **Gate:** a one-page process flow diagram where you can name, for every arrow,
 the dominant defect it can introduce and its typical magnitude.
 
@@ -101,6 +139,35 @@ the dominant defect it can introduce and its typical magnitude.
 
 **Understand by the end:** which process errors matter, how much, and why —
 quantitatively, with the mechanism named in each case.
+
+### The validation ladder
+
+Work up it in order, and do not skip a rung because the next one looks more
+impressive. Each rung is cheap and each catches a different class of error.
+
+1. **Orientation numbers** (Phase 0) — δ, β, attenuation lengths. Catches bad
+   optical constants and unit mistakes.
+2. **Analytic Bragg condition and phase budget** — by hand. Catches sign and
+   convention errors, which otherwise produce plausible-looking curves.
+3. **Energy conservation** — see below. The strongest single test available,
+   and right now it is missing.
+4. **Published measured curves** — your R_peak, λ_peak and FWHM against
+   measured Mo/Si data. Explain each discrepancy; do not average them away.
+   *(Done 2026-11-23 against Attwood Fig. 4.6: sharp-interface theory, the
+   measured value, and the reconciling Debye-Waller sigma all reproduce to
+   ~1 point of reflectance. Pinned as a test. See `studies/audit-log.md`.)*
+5. **Rigorous solver spot-check** (Phase 3, optional) — RCWA or FDTD at *one*
+   point, and only once rungs 1–4 pass.
+
+**Energy conservation is a Phase 2 task now, not a "known gap".**
+*(Done 2026-11-23 — and it found two real bugs in the absorption path, which
+is exactly why this rung exists. Results in `studies/audit-log.md`. Rung 3 is
+green; rung 4 still needs a measured curve from the literature.)* In the
+lossless limit R + T + A must sum to 1. Implement the check, sweep it across
+angle and wavelength, and record the residual. If it fails you have found a
+real bug in the solver, and that is a result worth reporting. It also happens
+to be the only real test of `tmm.field_profile`, whose field-matching relation
+is asserted but never derived — see `AUDIT.md` §E.
 
 ### 2a. Get the ideal mirror right
 - `studies/01_ideal_stack.py`: reproduce R_peak ≈ 0.74, λ_peak = 13.5 nm,
@@ -194,8 +261,89 @@ have time and a solver available, do one rigorous spot-check and report the
 discrepancy — that single comparison would be the strongest result in the
 project.
 
+### Calibrate the sweep against the literature, not against convenience
+
+`lit/` fixes the domain the printability map should cover. Wang (2017) §2.2.1
+uses Gaussian phase defects of **height 0.5–1.5 nm with FWHM 10–100 nm**,
+against mask roughness of **77 pm r.m.s. at ~100 nm correlation length**. Use
+that domain, and notice what it tells you: the defects industry actually fears
+are about a nanometre tall and tens of nanometres wide — not the 2 nm × 30 nm
+a back-of-envelope reaches for, and far shorter than feels intuitive.
+
+Two consequences, which you should state deliberately rather than discover
+late:
+
+- **The critical regime sits inside the region where your model is invalid.**
+  The columnar approximation needs lateral scales large compared with both λ
+  and the ~100–150 nm penetration depth. The literature's critical FWHM range
+  is 10–100 nm. So the defects that matter most are exactly the ones the cheap
+  model handles worst. That is not a reason to abandon it — handled honestly
+  it is the most defensible result in the project: **draw the validity
+  boundary on the printability map itself**, show which conclusions survive on
+  each side, and state which way the error points (the columnar model
+  exaggerates the perturbation's sharpness, so it over-predicts rather than
+  under-predicts the signature).
+- **Roughness is the detection floor.** 77 pm of mask roughness produces
+  speckle, and a defect can only be found against that. So printability and
+  detectability are different questions with different thresholds — which is
+  precisely what makes Phase 4's four quadrants non-empty instead of a tidy
+  diagonal.
+
+**The analytic anchor for this phase.** A top-surface displacement h adds a
+round-trip phase Δφ = 4πh·cos θ / λ. At 6°, h = 1 nm gives ≈ 0.93 rad ≈ 53°,
+and a full π needs only h ≈ λ/(4 cos θ) ≈ 3.4 nm. Derive it by hand, use it to
+predict the phase map before running the code, then check the code against it.
+It is also the one-line answer to "why does a nanometre of substrate bump
+matter" — put it in the report.
+
+**Illumination limitation.** `aerial_image` uses a single coherent plane wave
+through a hard circular pupil. Real inspection tools and real scanners are
+partially coherent — Wang (2017) uses a disk illumination of NA 0.1 inside an
+outer NA of 0.2, and note those are *inspection-tool* numbers, not the
+scanner's 0.33. Partial coherence smooths the through-focus behaviour and
+changes contrast. Say so; and if you want one extra result cheaply, sum over a
+handful of illumination angles and report how far the printability contour
+moves.
+
 **Gate:** a printability map you can defend, with its validity limits drawn
 on it.
+
+---
+
+## Phase 3b — Absorber, pattern shift and mask 3D (stretch; only after the Phase 3 gate)
+
+**Understand by the end:** why a defect's *position relative to the pattern*
+matters as much as its size — and why that is the basis of the only mitigation
+available for a buried defect.
+
+This phase exists because Phase 4 otherwise asserts something Phase 3 cannot
+support. "Hide the blank defect under an absorber line" is a claim about a
+*patterned* mask, and everything in Phase 3 models a bare multilayer. So
+either do this, or label the pattern-shift discussion in Deliverable 4 as
+cited-not-computed. Both are respectable. Pretending is not.
+
+- Put a Ta-based absorber line/space pattern on the capped stack. Then place
+  one phase defect (a) beneath a line, (b) at a line edge, (c) centred in a
+  space, and compare the through-focus signal. Wang (2017) Fig. 3.5 reports
+  exactly this for a 1 nm × 40 nm FWHM defect — **predict the ordering before
+  you look it up.**
+- **Compensational repair:** the defect is never removed; a nearby absorber
+  edge is modified to cancel its imaging effect. Work out precisely what
+  quantity is being cancelled, and why that can only be partial (hint: the
+  defect's effect is defocus-dependent and the compensation is not).
+- **Mask 3D effects.** At 6° on a 280 nm stack under a ~55–60 nm absorber the
+  mask is not a thin object. The signatures are Bossung tilt, an H–V
+  best-focus split, and feature placement shifting through focus. Wang (2017)
+  Ch. 4 reaches Bossung tilt through SRAF placement — use it to name the
+  mechanism even if you only cite it.
+- Honest constraint: a columnar model *cannot* produce true mask-3D
+  shadowing, because shadowing is exactly light crossing laterally between
+  columns. Any mask-3D result you claim must come from a rigorous solver or a
+  citation, labelled as such.
+
+**Gate:** one figure of defect signal vs defocus for the three defect
+positions relative to the pattern, with the mitigation conclusion stated and
+its provenance — computed or cited — marked on the figure itself.
 
 ---
 
@@ -228,6 +376,33 @@ physics *and* economics.
   cancel the phase defect's imaging effect), defect avoidance by pattern
   placement on the blank, and prevention. Make sure the framework reflects
   that asymmetry rather than implying a repair exists for everything.
+- Add these four, because they are what the `lit/` sources actually contribute:
+  - **Why non-actinic fails — with a published counter-example.** Seki et al.
+    (2012) inspected the same defects at 13.5, 193, 257, 365, 488 and 532 nm
+    and found that *each wavelength caught defects the others missed*, and that
+    some defects visible only at the longer wavelengths were printable. Longer
+    wavelengths penetrate deeper into the multilayer, but that extra
+    penetration does not convert into better detection. This is a sharper
+    argument than "DUV cannot see phase": it says the map from measured signal
+    to printed consequence is tool-dependent and non-monotonic. Aim it at the
+    dangerous quadrant.
+  - **Phase-contrast inspection.** Zernike phase contrast turns a phase object
+    into an intensity signal by shifting the pupil background by ±90°; Wang
+    (2017) Ch. 2 quantifies the SNR gain, and CXRO's SHARP microscope is the
+    at-wavelength instrument behind those measurements. You already know from
+    Phase 3 why a pure phase object vanishes in bright field at best focus —
+    explain what the pupil trick does about it.
+  - **SNR, not sensitivity.** Detection is signal against speckle plus camera
+    plus shot noise. A sensitivity figure with no noise floor is not a
+    specification. Wang (2017) defines defect SNR and reports the photon
+    density and pixel size needed for SNR ≥ 15 — note the tool-design
+    consequence, that source power, pixel size and inspection time trade
+    against one another.
+  - **Registration and coordinate transfer.** Unglamorous and essential:
+    having found a 50 nm defect somewhere on a 152 mm blank, how does its
+    position reach the repair tool, and then the pattern-placement decision?
+    What accuracy is required, and what sets it? A defect you cannot relocate
+    is one you can neither repair nor avoid.
 - Close the loop: for each defect class in your Phase 1 taxonomy, assign
   prevention / inspection / repair, and justify it with a number from your
   own Phase 2–3 results where you have one.
@@ -291,6 +466,11 @@ better than a token experiment.
 - Include a "what I would do next with more time" section. Rigorous solver
   cross-check, measured PSD input, and thermal/oxidation lifetime are the
   three obvious candidates.
+- **High-NA (0.55 NA) and pellicles are not supported by the literature now
+  in `lit/`.** Neither source covers anamorphic 4×/8× imaging, the half-field,
+  or pellicle membranes. If you want them in future work, fetch sources first;
+  otherwise hold each to one sentence and mark it unverified. Do not let the
+  future-work slide be the least-sourced part of the deck.
 
 ---
 
@@ -303,6 +483,8 @@ better than a token experiment.
 | 3 | Defect simulation study | `src/euvml/defects.py`, `studies/04–05`, `docs/04-defect-study.md` |
 | 4 | Inspection & repair framework | `docs/05-inspection-repair.md` |
 | 5 | Experiment | `experiment/plan.md`, `experiment/` |
+| 3b | Absorber / pattern-shift / mask-3D (stretch) | `studies/06_absorber_pattern.py`, folded into `docs/04-defect-study.md` |
+| 6 | Deck + report | `docs/06-presentation.md` |
 
 ## Scope discipline
 
@@ -311,3 +493,9 @@ are already finished: multilayer thermal/lifetime modelling, the EUV source,
 resist modelling, absorber stack optimisation, alternative material pairs
 beyond a short comparison, full RCWA implementation from scratch. If you find
 yourself in one of these, you are avoiding Phase 1.
+
+Phase 3b is the one sanctioned exception, and only after the Phase 3 gate is
+passed — it is in scope because Deliverable 4 makes a claim that nothing else
+in the project can support. Absorber *stack optimisation* remains out of
+scope; putting one patterned absorber in the model to test pattern shift is
+not the same thing.
