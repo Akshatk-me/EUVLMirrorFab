@@ -127,7 +127,8 @@ computed figure regenerates from the analysis scripts.}
 \clearpage
 
 
-\section{Introduction: why eleven mirrors make a single nanometre matter}
+\section{Introduction: the question, why a nanometre decides it, and the
+route this report takes}
 
 Modern microprocessors are made by projecting a pattern onto a silicon wafer
 coated with a light-sensitive film, in much the same way that a photographic
@@ -212,20 +213,34 @@ change as the threshold separating a defect worth worrying about from one that
 can be safely ignored.
 \end{plainwords}
 
-The report follows the order in which the work was actually done, because that
-order reflects a genuine dependency rather than mere chronology.
-Section~\ref{sec:stack} establishes the handful of numbers governing everything
-downstream. Section~\ref{sec:trust} describes how the optical model was tested,
-which matters a great deal, because the first searching test it faced revealed
-two real errors that every earlier result had quietly inherited.
-Sections~\ref{sec:ideal} through~\ref{sec:interfaces} characterise a perfect
-mirror and work out the cost of departing from it in each of the ways a real
-coating machine departs from it. Sections~\ref{sec:growth}
-and~\ref{sec:print} follow a single bump on the substrate up through the
-coating and into the printed image. Section~\ref{sec:decide} assembles the
-decision framework the opening question asked for, and
-Sections~\ref{sec:limits} and~\ref{sec:next} state plainly what the work cannot
-support and what would be needed to extend it.
+The report follows the order in which the work was actually done, because
+that order reflects a genuine dependency rather than mere chronology, and the
+section headings are written so that reading the contents page alone tells you
+the route. In outline it runs as follows.
+
+Section~\ref{sec:stack} establishes the handful of numbers that govern
+everything downstream, chiefly why a multilayer is unavoidable and how deep
+the light reaches. Section~\ref{sec:trust} then stops to test the optical
+model before any result is drawn from it, which matters a great deal, because
+the first searching test it faced revealed two real errors that every earlier
+result had quietly inherited. With the model trusted,
+Section~\ref{sec:ideal} characterises a perfect mirror, and
+Sections~\ref{sec:errors} and~\ref{sec:interfaces} cost the two ways a real
+coating machine departs from perfection: errors in layer thickness, and
+blurring at the interfaces between layers.
+
+The second half follows a single bump on the substrate through its whole
+life. Section~\ref{sec:growth} carries it upward through the coating and asks
+how much of it survives; Section~\ref{sec:print} asks whether what arrives at
+the surface actually prints; and Section~\ref{sec:rigorous} audits the
+approximation those two sections depend on by solving the same problem
+rigorously, which vindicates one half of the answer and overturns the other.
+
+Section~\ref{sec:decide} then assembles everything into the decision the
+opening question asked for, and Section~\ref{sec:experiment} designs the
+measurement that would put the modelling on firmer ground.
+Sections~\ref{sec:limits} and~\ref{sec:next} close by stating plainly what
+the work cannot support and what would extend it.
 
 Three habits run through the project and are worth stating once at the outset.
 Every number is either computed here, measured, or taken from a cited source,
@@ -237,8 +252,8 @@ the figure itself, so a reader can see at a glance which part of a result is
 trustworthy.
 
 
-\section{A single polished surface reflects four parts in a hundred thousand,
-so the mirror is built from eighty surfaces working in step}
+\section{Establishing the baseline: one surface reflects almost nothing, so
+the mirror is built from eighty working in step}
 \label{sec:stack}
 
 At \SI{13.5}{\nano\metre} all materials are very nearly transparent, and their
@@ -340,8 +355,8 @@ unnecessary precision.
 \end{keyresult}
 
 
-\section{Testing the model: an energy audit found two errors that a reflectance
-curve would never have revealed}
+\section{Validating the optical model before trusting it: an energy audit
+finds two errors a reflectance curve would have hidden}
 \label{sec:trust}
 
 Before any of the results in this report could be trusted, the optical model
@@ -490,8 +505,8 @@ is now locked in as an automated test, and it is the only anchor the project
 has to real measured data.
 
 
-\section{The perfect mirror reflects 73.7\% over a narrow band,
-and deliberately keeps its molybdenum thin}
+\section{Characterising the perfect mirror: 73.7\% over a narrow band, and
+why its molybdenum is deliberately kept thin}
 \label{sec:ideal}
 
 With the model shown to be sound, the behaviour of a perfect stack can be
@@ -632,8 +647,8 @@ thickness control a sputtering tool is expected to maintain, so this correction
 lands well inside the range that matters in practice.
 
 
-\section{Deposition errors: how they are correlated matters more than how large
-they are}
+\section{Costing the first imperfection, deposition error: how it is
+correlated matters more than how large it is}
 \label{sec:errors}
 
 Having established what a perfect stack achieves, the natural next question is
@@ -762,8 +777,8 @@ it matters because the whole printed field has to match every other mirror in
 the machine simultaneously.
 
 
-\section{A blurred interface can be modelled three ways, and the three disagree
-by more than the entire thickness-error budget}
+\section{Costing the second imperfection, blurred interfaces: three
+descriptions disagree by more than the whole deposition budget}
 \label{sec:interfaces}
 
 No real boundary between molybdenum and silicon is perfectly abrupt. The two
@@ -933,8 +948,8 @@ nothing further and costs absorption.}
 \end{figure}
 
 
-\section{A bump on the substrate climbs 280~nm of coating, and
-whether it survives depends on an exponent nobody has measured}
+\section{Following a substrate defect upward through the coating: how much
+survives turns on an exponent nobody has measured}
 \label{sec:growth}
 
 A bump or a pit on the substrate does not simply copy itself upward unchanged
@@ -1101,8 +1116,8 @@ Fig.~2.3, which credits HOYA via the 2016 EUVL Symposium.}
 \end{figure}
 
 
-\section{A one-nanometre bump is nearly invisible at best focus and ruinous a
-hundred nanometres away}
+\section{Asking whether the surviving defect prints: nearly invisible at best
+focus, ruinous a hundred nanometres away}
 \label{sec:print}
 
 A defect reaching the top surface still has to survive the imaging system
@@ -1244,7 +1259,8 @@ an industry convention rather than a physical constant, and it still needs a
 citation before the map can responsibly be quoted.
 
 
-\section{Checking the approximation against a rigorous calculation}
+\section{Auditing the approximation the last section relied on: rigorous
+calculation vindicates the image and condemns the field}
 \label{sec:rigorous}
 
 Every printability number above rests on treating each point across a defect
@@ -1349,7 +1365,8 @@ one-dimensional result and a two-dimensional check remains undone.
 \end{keyresult}
 
 
-\section{Deciding whether to prevent, find, or repair a defect}
+\section{Assembling the results into a decision: when to prevent, when to
+inspect, when to repair}
 \label{sec:decide}
 
 The framework the opening question called for can now be assembled, although
@@ -1488,7 +1505,8 @@ currently taken from the literature rather than demonstrated here.
 \end{itemize}
 
 
-\section{An experiment that would test the model against real data}
+\section{Designing the experiment that would discipline the model with real
+measurement}
 \label{sec:experiment}
 
 Access to deposition and metrology equipment is available and conditional on a
@@ -1523,7 +1541,7 @@ computed reflectance, bandwidth and peak wavelength against further published
 measurements and accounting for each discrepancy individually.
 
 
-\section{Eight things this report cannot tell you}
+\section{Setting out the eight things this report cannot tell you}
 \label{sec:limits}
 
 These limitations are collected in one place because several conclusions above
@@ -1568,8 +1586,8 @@ over years of operation falls entirely outside the scope of this work.
 \end{enumerate}
 
 
-\section{Conclusions, and the three measurements that would move the work
-furthest}
+\section{Concluding, and naming the three measurements that would move the
+work furthest}
 \label{sec:next}
 
 The question this project set out to answer admits a partial answer, and the
@@ -1638,7 +1656,7 @@ untested.
 
 
 \appendix
-\section{Reproducing everything in this report}
+\section{Reproducing every number and figure in this report}
 
 Every computed number and figure regenerates from six scripts, and no computed
 figure was drawn by hand.
