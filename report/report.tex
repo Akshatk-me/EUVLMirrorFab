@@ -1259,16 +1259,22 @@ an industry convention rather than a physical constant, and it still needs a
 citation before the map can responsibly be quoted.
 
 
-\section{Auditing the approximation the last section relied on: rigorous
-calculation vindicates the image and condemns the field}
+\section{Auditing the two approximations behind the last section: how the
+field is solved, and what shape the defect is}
 \label{sec:rigorous}
 
-Every printability number above rests on treating each point across a defect
-as an independent one-dimensional stack, and that assumption fails for defects
-narrower than the depth light reaches into the coating. Rather than continue
-hedging, the same geometry was solved again by a method that makes no such
-assumption, using rigorous coupled-wave analysis, which expands the laterally
-varying structure into diffraction orders and couples them properly.
+Every printability number above rests on two separate assumptions, and this
+section tests each in turn. The first is that each point across a defect can
+be treated as an independent one-dimensional stack, which fails for defects
+narrower than the depth light reaches into the coating. The second is quieter
+and has gone unexamined until now: every defect modelled so far is a profile
+$h(x)$, which describes an infinitely long ridge running across the mask,
+whereas real defects are round.
+
+Taking the first assumption first, the same geometry was solved again by a
+method that makes no such assumption, using rigorous coupled-wave analysis,
+which expands the laterally varying structure into diffraction orders and
+couples them properly.
 
 What makes the comparison worth trusting is that the rigorous solver can be
 checked before it is used. Remove the defect and the structure has no lateral
@@ -1359,9 +1365,88 @@ directly rather than through a pupil, which includes the inspection-signal
 modelling Section~\ref{sec:decide} would need, cannot use it, because its
 response in magnitude is absent rather than merely inaccurate.
 
-The comparison is one-dimensional. A round defect diffracts differently from
-the infinitely long ridge modelled here, so the three percent figure is a
-one-dimensional result and a two-dimensional check remains undone.
+Both figures are one-dimensional, which is the second assumption, tested
+next.
+\end{keyresult}
+
+\subsection{The second assumption: the defect is round, not an infinite ridge}
+
+Modelling a defect as a profile $h(x)$ makes it a ridge of unlimited length.
+Testing what that costs is cheap, because the columnar approximation treats
+every position independently and so extends to two dimensions by carrying one
+extra array index. The extension can be checked the same way as everything
+else here: a two-dimensional profile that does not vary along the second axis
+\emph{is} a ridge, and must reproduce the one-dimensional result exactly. It
+does, to $10^{-12}$ in the grown profile and to $10^{-16}$ in the reflected
+field, because the relaxation wavenumber $\sqrt{k_x^2+k_y^2}$ collapses to
+$|k_x|$ and the circular pupil collapses to the one-dimensional one along the
+same line.
+
+Two mechanisms then separate a round bump from a ridge, and they pull in
+opposite directions.
+
+The first is that the coating smooths a round defect harder. Its shape carries
+spatial content at $\sqrt{k_x^2+k_y^2}$, which exceeds $|k_x|$ for a ridge of
+the same width, so the relaxation law of Section~\ref{sec:growth} attenuates
+it more. The effect grows as defects narrow: at \SI{100}{\nano\metre} width a
+round bump reaches the surface with \SI{97}{\percent} of the height a ridge
+would, at \SI{50}{\nano\metre} with \SI{91}{\percent}, and at
+\SI{25}{\nano\metre} with only \SI{73}{\percent}. Narrow round defects are
+considerably better protected by the coating process than the ridge model
+suggests.
+
+The second is that a round bump focuses. A ridge of raised material behaves
+like a cylindrical lens, bending light in one direction only, whereas a round
+bump has optical power in both directions and behaves like an ordinary lens.
+Its printed signature is correspondingly far more lopsided about focus: for a
+\SI{1}{\nano\metre} by \SI{100}{\nano\metre} defect the ridge gives
+\SI{43}{\percent} line-width change at \SI{-100}{\nano\metre} of defocus
+against the round bump's \SI{21}{\percent}, while at \SI{+100}{\nano\metre}
+the ordering reverses, \SI{59}{\percent} against \SI{68}{\percent}.
+
+\begin{table}[htbp]
+\centering\small\sffamily
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Defect} & \textbf{As a ridge} & \textbf{As a round bump} & \textbf{Ratio}\\
+\midrule
+\SI{1.0}{\nano\metre} $\times$ \SI{100}{\nano\metre} & 59.4 & 68.3 & 1.15\\
+\SI{1.0}{\nano\metre} $\times$ \SI{50}{\nano\metre} & 53.1 & 33.6 & 0.63\\
+\SI{1.0}{\nano\metre} $\times$ \SI{25}{\nano\metre} & 32.4 & 10.3 & 0.32\\
+\SI{0.5}{\nano\metre} $\times$ \SI{50}{\nano\metre} & 27.3 & 17.5 & 0.64\\
+\SI{1.5}{\nano\metre} $\times$ \SI{50}{\nano\metre} & 74.2 & 47.3 & 0.64\\
+\bottomrule
+\end{tabular}
+\caption{Worst-case line-width change over $\pm\SI{100}{\nano\metre}$ of
+defocus for the same defect treated as an infinite ridge and as a round bump.
+The ratio is not a constant, because the two mechanisms described above
+dominate at opposite ends of the width range.}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig/07_round_vs_ridge.png}
+\caption{Left: narrow round defects print far less than the ridge of the same
+height and width, because the coating smooths them harder. Right: the round
+defect's signature is also much more lopsided about focus, which is why the
+widest case reverses.}
+\end{figure}
+
+\begin{keyresult}{The shape of the defect matters more than the rigour of the
+solver}
+Treating a defect as a ridge changes the predicted line-width change by
+factors between $0.32$ and $1.15$, an order of magnitude larger than the three
+percent attributable to the columnar approximation. The two corrections are
+badly out of proportion, and the geometric one was much the cheaper to obtain.
+
+The practical reading is that the map in Figure~\ref{fig:map} is conservative
+for narrow defects, overstating how much a real round defect prints by up to a
+factor of three at \SI{25}{\nano\metre}, and mildly optimistic for wide ones.
+Recomputing it for round defects is now straightforward and is the obvious
+next piece of work.
+
+One caveat is carried honestly: the three percent figure was measured in one
+dimension, and whether it survives in two is assumed here rather than shown.
 \end{keyresult}
 
 
@@ -1564,9 +1649,11 @@ exponents is a judgement that still has to be defended for sputtered Mo/Si.
 \item \textbf{The illumination is idealised.} Real tools illuminate the mask
 from a range of angles at once, which softens the behaviour through focus and
 shifts the printability contour.
-\item \textbf{Defects are treated as one-dimensional ridges.} A real defect is
-a two-dimensional bump, and a round bump scatters light differently from the
-infinitely long ridge modelled here.
+\item \textbf{The printability map is still drawn for ridges.}
+Section~\ref{sec:rigorous} measures what that costs, finding factors between
+$0.32$ and $1.15$, so the map is conservative for narrow defects and mildly
+optimistic for wide ones. The map itself has not been recomputed for round
+defects, though the machinery to do so now exists.
 \item \textbf{No absorbing pattern appears anywhere in the model.} This rules
 out any computed result on pattern-shift avoidance, on compensating repair, and
 on the shadowing effects illustrated in Figure~\ref{fig:mask3d}, the last of
@@ -1625,11 +1712,10 @@ project.
 energies typical of magnetron sputtering. This is a judgement to be made and
 defended rather than averaged, since it moves the substrate polishing
 specification by a factor of two and a half.
-\item \textbf{A two-dimensional version of the rigorous check.} The
-one-dimensional comparison in Section~\ref{sec:rigorous} vindicated the
-printability map to three percent, and a round defect scatters differently
-from the infinite ridge it assumed, so the figure is not yet known to carry
-over.
+\item \textbf{Recomputing the printability map for round defects.} The
+dimensionality correction measured in Section~\ref{sec:rigorous} is larger
+than anything else outstanding, reaching a factor of three for the narrowest
+defects, and the machinery to apply it across the whole map already exists.
 \end{enumerate}
 
 Beyond those, modelling a realistic spread of illumination angles would show how

@@ -9,7 +9,7 @@ prevention, inspection, or repair?
 
 ---
 
-## Current state — 2026-11-24 (rung 5 climbed)
+## Current state — 2026-11-24 (rung 5 climbed; defect shape measured)
 
 Updated at the end of each session so a new chat can orient itself.
 
@@ -18,7 +18,7 @@ Updated at the end of each session so a new chat can orient itself.
 | 0 Orientation | explain Mo/Si and 13.5 nm unaided | **done** |
 | 1 Process flow + taxonomy | one-page flow, defect per arrow | **blocked** — needs the new lit read |
 | 2 Optical model + sensitivity | sensitivity table | **done** — studies 01–03 |
-| 3 Defect simulation | printability map with validity limits | **done** — studies 04–06 |
+| 3 Defect simulation | printability map with validity limits | **done** — studies 04–07 |
 | 4 Inspection/repair framework | one-page decision chart | **partial** — framework built, tool survey missing |
 | 5 Experiment | proposal before touching a tool | **not started** — access is proposal-gated |
 | 6 Synthesis | report | **draft 1 published** |
@@ -29,13 +29,20 @@ Updated at the end of each session so a new chat can orient itself.
   approximation gets **printability right to 3%** across the critical regime,
   and gets the **near field wrong** (it has no amplitude response at all).
   Use it for printability, never for inspection-signal modelling.
-- **Tests:** 48 passing. Seven are the energy-conservation checks, three
+- **Defect shape matters more than solver rigour.** Study 07 compares round
+  defects against the infinite ridges everything else assumes: ratios 0.32 to
+  1.15 on worst-case CD, an order of magnitude bigger than the 3% above.
+  Narrow round defects are smoothed harder during growth and print much less;
+  wide ones focus in two directions and print slightly more. **Next piece of
+  work is recomputing the study-05 map for round defects**, not building a 2-D
+  rigorous solver.
+- **Tests:** 53 passing. Seven are the energy-conservation checks, three
   anchor the model to measured data (Attwood's mirror, Rosen's interface
-  asymmetry, Gullikson's scatter bound), and fourteen guard the rigorous
-  solver.
+  asymmetry, Gullikson's scatter bound), fourteen guard the rigorous solver,
+  and four guard the 2-D defect machinery.
 - **Report:** two renditions of the same content, both built by
   `./scripts/build_report.sh`.
-  - `report/report.pdf` — LaTeX, 32 pp, the submission artefact. Source is
+  - `report/report.pdf` — LaTeX, 36 pp, the submission artefact. Source is
     `report/report.tex`; build it alone with `cd report && latexmk -pdf report`.
   - `report/index.html` — web rendition, also published at
     <https://claude.ai/artifact/SBUKHeTNwPV4Sqy69am1sK>.

@@ -385,3 +385,60 @@ approved the exception.
 **Still open.** The comparison is 1-D; a round defect diffracts differently
 from the infinite ridge modelled here, so the 3% figure is a 1-D result.
 Extending `rcwa` to 2-D is a much larger job and is not proposed.
+
+---
+
+### 2026-11-24 — the defect shape matters more than the solver rigour
+
+Having measured the columnar approximation at 3% for printability, the
+natural next step looked like a 2-D rigorous solver. Before building one I
+checked how much the *geometry* alone is worth, since every defect modelled
+so far is a profile h(x), which is an infinite ridge, and real defects are
+round. That check is cheap: the columnar approximation treats positions
+independently, so it extends to 2-D by carrying one more array index.
+
+**Self-check first, as usual.** A 2-D profile constant along y *is* a ridge
+and must reproduce the 1-D answer exactly. It does — 0.0 in the grown profile
+and 1.1e-16 in the field — because √(kx²+ky²) collapses to |kx| and the
+circular pupil collapses to the 1-D pupil along ky = 0. Identities, not
+coincidences.
+
+**Two mechanisms separate a round bump from a ridge, pulling opposite ways.**
+
+*Growth smooths round defects harder*, because their content sits at
+√(kx²+ky²) > |kx|. Surviving centre height, round relative to ridge: 0.97 at
+100 nm, 0.91 at 50 nm, **0.73 at 25 nm**. Narrow round defects are
+substantially better protected by the coating than the ridge model implies.
+
+*Round bumps focus.* A ridge is a cylindrical lens; a round bump is an
+ordinary one, with power in both directions. Its signature is far more
+lopsided about focus — at 1 nm × 100 nm the ridge gives 43% at −100 nm defocus
+against the round bump's 21%, and at +100 nm the order reverses, 59% against
+68%.
+
+**Net effect on worst-case CD:** ratios 1.15, 0.63, 0.32, 0.64, 0.64. Not a
+constant factor, because the two mechanisms dominate at opposite ends of the
+width range. Narrow round defects print far less than the ridge model says;
+wide ones slightly more.
+
+#### The conclusion about what to build next
+
+The dimensionality correction (0.32–1.15) is **an order of magnitude larger**
+than the 3% attributable to the columnar approximation. A 2-D rigorous solver
+would therefore refine a small correction sitting underneath a much larger
+geometric one that has only just been measured, and it is a far bigger job —
+(2M+1)² coupled orders with vector coupling and Li factorisation. **Not the
+next thing to build.** Recomputing the study-05 map for round defects is, and
+the machinery now exists.
+
+**A real bug found by the self-check.** The 2-D aerial image initially
+disagreed with the 1-D one by a constant 0.19%. The ratio being *exactly*
+constant localised it immediately: the fields matched perfectly and only the
+normalisation reference differed, because the 1-D routine averages both ends
+of the array while the 2-D one sampled a single corner. Averaging all four
+corners makes them provably identical for a ridge, and is a less fragile
+reference anyway. Small, but precisely the kind of offset that would later
+have been reported as "a 2-D effect".
+
+**Open.** Study 06's 3% was measured in 1-D and is assumed, not shown, to
+carry over to round defects.

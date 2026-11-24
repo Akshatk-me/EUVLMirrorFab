@@ -386,3 +386,121 @@ def printability_metrics(x_nm, I) -> dict:
         "fwhm_nm": fwhm,
         "peak_overshoot_frac": float(I.max() - 1.0),
     }
+
+
+# ---------------------------------------------------------------------------
+# Two dimensions
+# ---------------------------------------------------------------------------
+#
+# Everything above treats a defect as an infinitely long ridge, because the
+# profile is a function of x alone. A real defect is a round bump, and a round
+# bump scatters differently: its light spreads over a two-dimensional pupil
+# instead of a one-dimensional slice of one, and the volume of material
+# displaced for a given height and width is different too.
+#
+# The functions below are the same physics with the extra axis carried
+# through. They are cheap, because the columnar approximation treats every
+# position independently and `amplitude_profile` already solves tens of
+# thousands of columns at once.
+#
+# THE SELF-CHECK: a 2-D profile that does not vary along y is a ridge, and
+# must reproduce the 1-D answer exactly. In the relaxation that happens
+# because k = sqrt(kx^2 + ky^2) collapses to |kx| when ky = 0, so it is an
+# identity rather than an approximation. `tests/test_defects_2d.py` pins it.
+
+
+def grow_profile_2d(stack: Stack, h_substrate, dx_nm: float,
+                    model: GrowthModel, dy_nm: float | None = None):
+    """Propagate a 2-D substrate profile up through the stack.
+
+    `h_substrate` has shape (ny, nx); the result has shape
+    (len(stack) + 1, ny, nx) and follows the same bottom-up ordering and sign
+    convention as `grow_profile` - deviations are HEIGHTS, so positive is a
+    bump sitting closer to the top.
+    """
+    if dy_nm is None:
+        dy_nm = dx_nm
+    h = np.asarray(h_substrate, dtype=float).copy()
+    ny, nx = h.shape
+    rng = np.random.default_rng(model.rng_seed)
+
+    kx = 2.0 * np.pi * np.fft.rfftfreq(nx, d=dx_nm)[None, :]
+    ky = 2.0 * np.pi * np.fft.fftfreq(ny, d=dy_nm)[:, None]
+    k = np.sqrt(kx ** 2 + ky ** 2)
+
+    out = np.empty((len(stack) + 1, ny, nx))
+    out[0] = h
+    for j, layer in enumerate(reversed(stack.layers), start=1):
+        tau = layer.thickness_nm
+        H = np.fft.rfft2(h)
+        h = np.fft.irfft2(H * np.exp(-model.nu * k ** model.m * tau), s=(ny, nx))
+        if model.roughness_growth_nm > 0.0:
+            h = h + rng.normal(0.0, model.roughness_growth_nm * np.sqrt(tau),
+                               (ny, nx))
+        out[j] = h
+    return out
+
+
+def local_reflectance_map_2d(stack: Stack, H, **kw) -> np.ndarray:
+    """Complex reflected amplitude r(x, y), columnar approximation.
+
+    `H` is the deviation array from `grow_profile_2d`, shape
+    (n_interfaces, ny, nx). Returns r with shape (ny, nx).
+
+    This flattens the two lateral axes and defers to the 1-D routine, which
+    is legitimate precisely because the columnar approximation treats every
+    lateral position as independent - the same property that makes it wrong
+    for narrow defects, as Section 9 of the report establishes.
+    """
+    H = np.asarray(H, dtype=float)
+    n_if, ny, nx = H.shape
+    r = local_reflectance_map(stack, H.reshape(n_if, ny * nx), **kw)
+    return r.reshape(ny, nx)
+
+
+def aerial_image_2d(r_xy, dx_nm: float, *, dy_nm: float | None = None,
+                    na: float = 0.33, wavelength_nm: float = LAMBDA_EUV_NM,
+                    reduction: float = 4.0, defocus_nm: float = 0.0,
+                    magnify: bool = True):
+    """Low-pass a 2-D near field through a CIRCULAR pupil.
+
+    Returns (x_nm, y_nm, I). The pupil is a disc in two-dimensional spatial
+    frequency, which is the substantive difference from `aerial_image`: a
+    1-D calculation implicitly keeps every spatial frequency along y, whereas
+    a real pupil truncates both axes together.
+    """
+    if dy_nm is None:
+        dy_nm = dx_nm
+    r = np.asarray(r_xy, dtype=complex)
+    ny, nx = r.shape
+    fx = np.fft.fftfreq(nx, d=dx_nm)[None, :]
+    fy = np.fft.fftfreq(ny, d=dy_nm)[:, None]
+    f2 = fx ** 2 + fy ** 2
+    f_max = na / (reduction * wavelength_nm)
+
+    Hp = (f2 <= f_max ** 2).astype(complex)
+    if defocus_nm != 0.0:
+        Hp = Hp * np.exp(1j * np.pi * wavelength_nm * defocus_nm
+                         * f2 * reduction ** 2)
+    I = np.abs(np.fft.ifft2(np.fft.fft2(r) * Hp)) ** 2
+
+    # Normalise against the unperturbed level, averaged over all FOUR
+    # corners rather than one. Two reasons. A single corner is a fragile
+    # reference, since whatever residual ripple happens to sit there biases
+    # every number downstream. And averaging four corners makes this
+    # agree EXACTLY with the 1-D routine for a profile that does not vary
+    # along y: for such a field the two left corners both equal the mean of
+    # the left edge and the two right corners the mean of the right edge, so
+    # the average reduces to the 1-D convention. Using one corner left a
+    # constant 0.2% offset between the two routines, which is small but is
+    # the kind of thing that quietly becomes a "2-D effect".
+    edge = max(2, nx // 32)
+    ref = 0.25 * float(np.mean(I[:edge, :edge]) + np.mean(I[:edge, -edge:])
+                       + np.mean(I[-edge:, :edge]) + np.mean(I[-edge:, -edge:]))
+    I = I / ref if ref > 0 else I
+
+    x = (np.arange(nx) - nx // 2) * dx_nm
+    y = (np.arange(ny) - ny // 2) * dy_nm
+    if magnify:
+        x, y = x / reduction, y / reduction
+    return x, y, I
