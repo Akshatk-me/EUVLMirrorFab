@@ -442,3 +442,49 @@ have been reported as "a 2-D effect".
 
 **Open.** Study 06's 3% was measured in 1-D and is assumed, not shown, to
 carry over to round defects.
+
+---
+
+### 2026-11-24 — the printability map, redrawn for round defects
+
+Study 07 showed the ridge assumption was worth more than the solver
+approximation, so the map was recomputed with every defect as a round bump.
+Grid convergence was checked at the narrowest width first, where it is
+tightest: 6.76% at nx = 256, 512 and 768 alike, so the sampling is not the
+limit.
+
+**The correction factorises, which was not guaranteed.** Reading down any
+column of the round/ridge ratio, the numbers barely move with defect height —
+at 20 nm width the ratio runs 0.27 at the shallowest defect to 0.26 at the
+deepest. Only at the widest defects does it drift, by about 13%, as predicted
+CD saturates toward 100%. So the correction is a function of *width alone*
+and can be published as one curve rather than a second map:
+
+| Width / nm | 20 | 30 | 50 | 70 | 100 | 150 | 200 |
+|---|---|---|---|---|---|---|---|
+| round / ridge | 0.26 | 0.38 | 0.64 | 0.87 | 1.15 | 1.50 | 1.70 |
+
+It passes through unity near **70 nm**: below that a ridge model overstates,
+above it understates. The two mechanisms from study 07 explain the shape —
+harder smoothing during growth dominates at narrow widths, two-dimensional
+focusing at wide ones.
+
+**The number a specification would feel** is the smallest defect height that
+reaches the 10% threshold:
+
+| Width / nm | 20 | 30 | 50 | 70+ |
+|---|---|---|---|---|
+| Threshold height, ridge / nm | 0.39 | 0.27 | 0.25 | 0.25 |
+| Threshold height, round / nm | **1.49** | **0.69** | 0.28 | 0.25 |
+
+At 20 nm the ridge model condemns defects almost **four times shallower** than
+the round model does. A specification written from the 1-D map would scrap
+blanks that are perfectly serviceable, and the error runs in the expensive
+direction. Above about 70 nm the two agree, because at those widths the
+threshold is already at the bottom of the grid.
+
+**What this closes and what it leaves.** The ridge assumption is no longer a
+limitation of the map. The remaining geometric assumption is that every defect
+is a smooth Gaussian: study 04 already shows pits, particles and
+flat-bottomed scratches survive growth differently, and none has been carried
+through to a printability number. That is now the leading geometric gap.

@@ -1440,14 +1440,75 @@ percent attributable to the columnar approximation. The two corrections are
 badly out of proportion, and the geometric one was much the cheaper to obtain.
 
 The practical reading is that the map in Figure~\ref{fig:map} is conservative
-for narrow defects, overstating how much a real round defect prints by up to a
-factor of three at \SI{25}{\nano\metre}, and mildly optimistic for wide ones.
-Recomputing it for round defects is now straightforward and is the obvious
-next piece of work.
+for narrow defects and optimistic for wide ones, and the next subsection
+redraws it accordingly.
 
 One caveat is carried honestly: the three percent figure was measured in one
 dimension, and whether it survives in two is assumed here rather than shown.
 \end{keyresult}
+
+\subsection{Redrawing the map for round defects}
+
+Since the correction is larger than anything else outstanding, the map itself
+was recomputed with every defect treated as a round bump. Both versions appear
+in Figure~\ref{fig:roundmap}, and the comparison is the result.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig/08_round_printability_map.png}
+\caption{The printability map drawn both ways, over the same grid. The orange
+contour is the ten percent threshold, above which a defect prints. Treating
+defects as ridges pushes that contour downward at narrow widths, condemning
+defects that a round model passes.}
+\label{fig:roundmap}
+\end{figure}
+
+The correction turns out to have a convenient structure. Reading down any
+column of the ratio between the two maps, the numbers barely move: at
+\SI{20}{\nano\metre} width the ratio runs from $0.27$ at the shallowest
+defect to $0.26$ at the deepest, and only at the widest defects does it drift
+appreciably, by about thirteen percent, as the predicted line-width change
+saturates toward one hundred percent. In other words the correction depends on
+the \emph{width} of a defect and almost not at all on its height, so it
+factorises into a single curve rather than requiring a second map.
+
+\begin{table}[htbp]
+\centering\small\sffamily
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Width / nm} & 20 & 30 & 50 & 70 & 100 & 150 & 200\\
+\midrule
+Ratio, round / ridge & 0.26 & 0.38 & 0.64 & 0.87 & 1.15 & 1.50 & 1.70\\
+\bottomrule
+\end{tabular}
+\caption{The dimensionality correction, median over defect height. It passes
+through unity near \SI{70}{\nano\metre}: below that a ridge model
+overstates, above it understates.}
+\end{table}
+
+The consequence a blank specification would actually feel is the smallest
+defect height that reaches the threshold at each width.
+
+\begin{table}[htbp]
+\centering\small\sffamily
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Width / nm} & 20 & 30 & 50 & 70 & 100 & 150 & 200\\
+\midrule
+Threshold height, ridge / nm & 0.39 & 0.27 & 0.25 & 0.25 & 0.25 & 0.25 & 0.28\\
+Threshold height, round / nm & 1.49 & 0.69 & 0.28 & 0.25 & 0.25 & 0.25 & 0.25\\
+\bottomrule
+\end{tabular}
+\caption{Smallest defect height reaching ten percent line-width change. At
+\SI{20}{\nano\metre} the ridge model condemns defects almost four times
+shallower than the round model does.}
+\end{table}
+
+At \SI{20}{\nano\metre} width the ridge model flags any defect above
+\SI{0.39}{\nano\metre} while the round model passes everything below
+\SI{1.49}{\nano\metre}, a factor approaching four. A specification written
+from the one-dimensional map would therefore scrap blanks that are in fact
+perfectly serviceable, and the error runs the expensive way.
 
 
 \section{Assembling the results into a decision: when to prevent, when to
@@ -1649,11 +1710,12 @@ exponents is a judgement that still has to be defended for sputtered Mo/Si.
 \item \textbf{The illumination is idealised.} Real tools illuminate the mask
 from a range of angles at once, which softens the behaviour through focus and
 shifts the printability contour.
-\item \textbf{The printability map is still drawn for ridges.}
-Section~\ref{sec:rigorous} measures what that costs, finding factors between
-$0.32$ and $1.15$, so the map is conservative for narrow defects and mildly
-optimistic for wide ones. The map itself has not been recomputed for round
-defects, though the machinery to do so now exists.
+\item \textbf{Defects are modelled as smooth Gaussian bumps.} The map has
+been redrawn for round defects in Section~\ref{sec:rigorous}, so the ridge
+assumption is no longer a limitation, but every defect in it is still a
+Gaussian. Real defects include pits, flat-bottomed scratches and buried
+particles, whose different spatial content the growth model treats
+differently, as Section~\ref{sec:growth} shows.
 \item \textbf{No absorbing pattern appears anywhere in the model.} This rules
 out any computed result on pattern-shift avoidance, on compensating repair, and
 on the shadowing effects illustrated in Figure~\ref{fig:mask3d}, the last of
@@ -1712,10 +1774,11 @@ project.
 energies typical of magnetron sputtering. This is a judgement to be made and
 defended rather than averaged, since it moves the substrate polishing
 specification by a factor of two and a half.
-\item \textbf{Recomputing the printability map for round defects.} The
-dimensionality correction measured in Section~\ref{sec:rigorous} is larger
-than anything else outstanding, reaching a factor of three for the narrowest
-defects, and the machinery to apply it across the whole map already exists.
+\item \textbf{Redrawing the map for defect shapes other than a Gaussian
+bump.} The dimensionality correction is now applied, and shape is the
+remaining geometric assumption: Section~\ref{sec:growth} already shows that
+pits, particles and scratches survive growth differently, and none of them has
+been carried through to a printability number.
 \end{enumerate}
 
 Beyond those, modelling a realistic spread of illumination angles would show how
