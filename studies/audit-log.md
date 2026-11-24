@@ -310,3 +310,78 @@ to 80 layer pairs produces **no measurable increase** in the roughness of a
 superpolished substrate, because amorphous Si suppresses defect propagation.
 Our growth model's intrinsic-roughness term is set to zero by default, which
 this supports. Single films, by contrast, roughen as t^α with α = 0.2–0.5.
+
+---
+
+### 2026-11-24 — rung 5 climbed: the columnar approximation, measured
+
+Wrote a minimal RCWA solver (`src/euvml/rcwa.py`, TE only, 1-D periodic,
+S-matrix cascade) purely to find out how wrong `local_reflectance_map` is in
+the regime where studies/05 could not defend it.
+
+**The self-check first.** With no lateral variation the permittivity is
+constant, its convolution matrix is diagonal, the orders decouple, and the
+zeroth order *must* reproduce `tmm.amplitude`. It does, to a relative
+**1e-15**, across 1/5/40 periods and 0°/6°/20°. A 40-period stack is the case
+that matters: get the k_z branch wrong and the evanescent orders grow through
+the cascade instead of decaying, which a thin test would never expose.
+
+**Two bugs of my own on the way.** The first defect run returned a phase of
+−42° where the analytic answer is +49°. `grow_profile` returns *heights*, so a
+positive deviation is a bump and sits at *smaller* z, and my slicing added it
+to the depth, burying the bump instead of raising it. The sign is now
+documented at the line. Second, a dead expression left in the Redheffer
+product from drafting.
+
+**Convergence, before quoting anything.** Running a *zero* defect through the
+same staircase machinery separates discretisation from physics: the error
+falls 5.9e-3 → 2.0e-3 → 5.9e-4 → 1.5e-4 as dz goes 1.4 → 0.175 nm, converging
+on the exact answer. `R_total` is converged to five digits by 41 orders;
+pointwise near-field values wobble at the ±0.005 level from order truncation,
+so integral quantities are the ones to quote.
+
+#### The near field disagrees, and the printed image does not
+
+| Defect | ∣r∣ centre, columnar | rigorous | Phase, columnar | rigorous |
+|---|---|---|---|---|
+| 1.0 × 100 nm | 0.85453 | 0.82381 | 51.88° | 50.73° |
+| 1.0 × 50 nm | 0.85454 | 0.78124 | 48.83° | 46.36° |
+| 1.0 × 25 nm | 0.85447 | 0.75864 | 40.55° | 33.45° |
+| 0.5 × 50 nm | 0.85453 | 0.81588 | 24.42° | 21.38° |
+| 1.5 × 50 nm | 0.85454 | 0.74712 | 73.25° | 69.82° |
+
+Phase is overestimated by the columnar model by up to 18%, in the expected
+direction. More seriously, **the amplitude response is absent entirely**: the
+columnar model reports ∣r∣ unchanged to five decimals, which is what study 05
+reports as "the effect is pure delay", while the rigorous calculation shows a
+drop of 3–10% because the defect diffracts light out of the specular beam. A
+columnar model has no mechanism for that by construction, so its exact zero
+was never a physical result. Study 05's wording needs that caveat.
+
+**And yet the printability numbers agree to within 3%** (ratio 0.97–1.00
+across all five cases). The pupil reconciles them. At NA 0.33 and 4×
+reduction the finest period the optics transmit from the mask is **164 nm**,
+and every defect here is narrower, so the imaging system never resolves the
+shape the two models argue about — it integrates, and on the integral they
+agree.
+
+#### Split verdict, which is the useful form of the answer
+
+- **Printability: the columnar model is vindicated** across the regime study
+  05 could not previously defend. The validity line on that map becomes a
+  measured correction of at most 3% rather than a warning.
+- **Near field: it is not.** Anything reading the reflected field directly
+  rather than through a pupil — the inspection-signal modelling Phase 4 wants
+  — must not use it.
+
+This was the project's largest outstanding qualification and it has now been
+measured rather than argued about. Pinned by `tests/test_rcwa.py`, 14 tests.
+
+**Scope note.** `PLAN.md` lists "full RCWA from scratch" as out of scope. What
+was written is TE-only, 1-D, no conical mounting, and exists to answer one
+question, which is a smaller thing than that line was guarding against. Akshat
+approved the exception.
+
+**Still open.** The comparison is 1-D; a round defect diffracts differently
+from the infinite ridge modelled here, so the 3% figure is a 1-D result.
+Extending `rcwa` to 2-D is a much larger job and is not proposed.

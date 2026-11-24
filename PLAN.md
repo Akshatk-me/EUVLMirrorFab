@@ -157,7 +157,10 @@ impressive. Each rung is cheap and each catches a different class of error.
    measured value, and the reconciling Debye-Waller sigma all reproduce to
    ~1 point of reflectance. Pinned as a test. See `studies/audit-log.md`.)*
 5. **Rigorous solver spot-check** (Phase 3, optional) — RCWA or FDTD at *one*
-   point, and only once rungs 1–4 pass.
+   point, and only once rungs 1–4 pass. *(Done 2026-11-24. `src/euvml/rcwa.py`
+   is a minimal TE, 1-D RCWA written for this; it reproduces `tmm` to 1e-15
+   with the defect removed. Verdict is split: printability agrees within 3%,
+   the near field does not agree at all. See `studies/audit-log.md`.)*
 
 **Energy conservation is a Phase 2 task now, not a "known gap".**
 *(Done 2026-11-23 — and it found two real bugs in the absorption path, which
@@ -495,6 +498,12 @@ are already finished: multilayer thermal/lifetime modelling, the EUV source,
 resist modelling, absorber stack optimisation, alternative material pairs
 beyond a short comparison, full RCWA implementation from scratch. If you find
 yourself in one of these, you are avoiding Phase 1.
+
+The RCWA line was relaxed on 2026-11-24, deliberately and with the trade
+understood. `src/euvml/rcwa.py` is TE-only, 1-D, no conical mounting, and
+exists to answer exactly one question — how wrong is the columnar
+approximation — which is a far smaller thing than the general solver this
+line was guarding against. A 2-D version is not proposed.
 
 Phase 3b is the one sanctioned exception, and only after the Phase 3 gate is
 passed — it is in scope because Deliverable 4 makes a claim that nothing else

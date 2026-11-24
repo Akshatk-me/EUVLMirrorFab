@@ -9,7 +9,7 @@ prevention, inspection, or repair?
 
 ---
 
-## Current state — 2026-11-24
+## Current state — 2026-11-24 (rung 5 climbed)
 
 Updated at the end of each session so a new chat can orient itself.
 
@@ -18,17 +18,21 @@ Updated at the end of each session so a new chat can orient itself.
 | 0 Orientation | explain Mo/Si and 13.5 nm unaided | **done** |
 | 1 Process flow + taxonomy | one-page flow, defect per arrow | **blocked** — needs the new lit read |
 | 2 Optical model + sensitivity | sensitivity table | **done** — studies 01–03 |
-| 3 Defect simulation | printability map with validity limits | **done** — studies 04–05 |
+| 3 Defect simulation | printability map with validity limits | **done** — studies 04–06 |
 | 4 Inspection/repair framework | one-page decision chart | **partial** — framework built, tool survey missing |
 | 5 Experiment | proposal before touching a tool | **not started** — access is proposal-gated |
 | 6 Synthesis | report | **draft 1 published** |
 
-- **Validation ladder:** rungs 1–4 pass (rung 4 against Attwood Fig. 4.6).
-  Rung 5, a rigorous RCWA/FDTD spot-check, not started and still the single
-  strongest addition available.
-- **Tests:** 34 passing. Seven are the energy-conservation checks; three now
+- **Validation ladder: all five rungs pass.** Rung 4 is Attwood Fig. 4.6;
+  rung 5 is `src/euvml/rcwa.py`, a minimal TE 1-D RCWA that reproduces `tmm`
+  to 1e-15 with the defect removed. Its verdict is split: the columnar
+  approximation gets **printability right to 3%** across the critical regime,
+  and gets the **near field wrong** (it has no amplitude response at all).
+  Use it for printability, never for inspection-signal modelling.
+- **Tests:** 48 passing. Seven are the energy-conservation checks, three
   anchor the model to measured data (Attwood's mirror, Rosen's interface
-  asymmetry, Gullikson's scatter bound).
+  asymmetry, Gullikson's scatter bound), and fourteen guard the rigorous
+  solver.
 - **Report:** two renditions of the same content, both built by
   `./scripts/build_report.sh`.
   - `report/report.pdf` — LaTeX, 32 pp, the submission artefact. Source is

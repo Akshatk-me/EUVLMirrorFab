@@ -368,12 +368,13 @@ of a higher rung meaningless.
 2 & Hand-derived formulae & Sign and convention errors & pass\\
 3 & Conservation of energy & Almost everything else & pass, after two fixes\\
 4 & A published measured curve & Errors of absolute accuracy & pass\\
-5 & A rigorous independent solver & The imaging approximation & not attempted\\
+5 & A rigorous independent solver & The imaging approximation & pass, with a caveat\\
 \bottomrule
 \end{tabular}
-\caption{The five validation checks applied to the optical model. Rung 3 is the
-one that did real work, and Section~\ref{sec:print} explains why rung 5 remains
-the most valuable piece of unfinished business in the project.}
+\caption{The five validation checks applied to the optical model. Rung 3
+found two real errors and rung 5 settled the project's largest outstanding
+qualification; both are described where they belong, in
+Sections~\ref{sec:trust} and~\ref{sec:print}.}
 \end{table}
 
 \subsection{Why conservation of energy is such a searching test}
@@ -1204,19 +1205,23 @@ barely overlap.}
 \label{fig:map}
 \end{figure}
 
-\begin{keyresult}{The central qualification of this project}
-The approximation used here treats each point across the defect as an
-independent one-dimensional stack, which requires the defect to be broad
-compared both with the wavelength, \SI{13.5}{\nano\metre}, and with the depth to
-which light penetrates the coating, around \SI{125}{\nano\metre}. The defects
-the literature treats as critical are \SIrange{0.5}{1.5}{\nano\metre} tall and
-\SIrange{10}{100}{\nano\metre} wide.
+\begin{keyresult}{The qualification, and the measurement that settled it}
+The approximation used to compute the map treats each point across the defect
+as an independent one-dimensional stack, which requires the defect to be broad
+compared both with the wavelength, \SI{13.5}{\nano\metre}, and with the depth
+to which light penetrates the coating, around \SI{125}{\nano\metre}. The
+defects the literature treats as critical are
+\SIrange{0.5}{1.5}{\nano\metre} tall and \SIrange{10}{100}{\nano\metre} wide,
+so the entire critical range sits inside the region where the approximation
+has no right to work.
 
-The entire critical range is therefore narrower than the penetration depth, so
-the defects that matter most are precisely the ones this model handles least
-well. Within that box the map predicts worst-case line-width changes from six
-to eighty-one percent, and none of those numbers should be read as a
-quantitative prediction.
+That was the largest open qualification in this project, and
+Section~\ref{sec:rigorous} now settles it by solving the same geometry
+rigorously. The verdict splits in a useful way. For the printed image the
+approximation is \textbf{vindicated}, agreeing with the rigorous calculation
+to within three percent everywhere it was tested. For the reflected field
+itself it is \textbf{wrong}, and wrong structurally rather than numerically.
+The map below may therefore be read as quantitative to about three percent.
 \end{keyresult}
 
 The reversal described in Section~\ref{sec:growth} might appear to undermine
@@ -1234,24 +1239,114 @@ it, and the honest summary is that the substrate polishing specification should
 be read as a bound while printability across the critical range can be read as
 a value.
 
-The model retains real value within its stated limits, and the direction in
-which it errs is known. Forbidding light from moving sideways inside the stack
-sharpens the computed disturbance more than reality would, so the near-field
-result is overstated; the imaging system then blurs that field, which partly
-conceals the overstatement, leaving the printed-image number less wrong than
-the near-field one while neither becomes quantitative below
-\SI{100}{\nano\metre}. What survives is the way the effect scales with defect
-height, the dominance of delay over brightness, the behaviour through focus, and
-the shape of the boundary separating defects that print from those that do not.
-What does not survive is a quantitative line-width figure for a defect narrower
-than \SI{100}{\nano\metre}, and obtaining one requires a rigorous solver. A
-single comparison at one defect geometry would convert this entire section from
-qualitative to calibrated, which is why it heads the list in
-Section~\ref{sec:next}.
+The ten percent threshold used to draw the contour on Figure~\ref{fig:map} is
+an industry convention rather than a physical constant, and it still needs a
+citation before the map can responsibly be quoted.
 
-Finally, the ten percent threshold used to draw the contour on
-Figure~\ref{fig:map} is an industry convention rather than a physical constant,
-and it needs a citation before the map can responsibly be quoted.
+
+\section{Checking the approximation against a rigorous calculation}
+\label{sec:rigorous}
+
+Every printability number above rests on treating each point across a defect
+as an independent one-dimensional stack, and that assumption fails for defects
+narrower than the depth light reaches into the coating. Rather than continue
+hedging, the same geometry was solved again by a method that makes no such
+assumption, using rigorous coupled-wave analysis, which expands the laterally
+varying structure into diffraction orders and couples them properly.
+
+What makes the comparison worth trusting is that the rigorous solver can be
+checked before it is used. Remove the defect and the structure has no lateral
+variation at all, the diffraction orders stop coupling, and the calculation
+must reduce to exactly the problem the transfer matrix of
+Section~\ref{sec:trust} already solves. It does, agreeing to a relative
+$10^{-15}$ for stacks of one, five and forty repeats at three angles. That is
+a requirement of theory rather than a coincidence, so passing it means the new
+code is sound. Running a defect-free profile through the same slicing
+machinery then separates discretisation error from physics, and that error
+falls steadily as the slices are thinned.
+
+\subsection{The reflected field disagrees}
+
+\begin{table}[htbp]
+\centering\small\sffamily
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{$|r|$ at the centre}} & \multicolumn{2}{c}{\textbf{Delay at the centre}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Defect} & columnar & rigorous & columnar & rigorous\\
+\midrule
+\SI{1.0}{\nano\metre} $\times$ \SI{100}{\nano\metre} & 0.8545 & 0.8238 & \ang{51.9} & \ang{50.7}\\
+\SI{1.0}{\nano\metre} $\times$ \SI{50}{\nano\metre} & 0.8545 & 0.7812 & \ang{48.8} & \ang{46.4}\\
+\SI{1.0}{\nano\metre} $\times$ \SI{25}{\nano\metre} & 0.8545 & 0.7586 & \ang{40.6} & \ang{33.5}\\
+\SI{0.5}{\nano\metre} $\times$ \SI{50}{\nano\metre} & 0.8545 & 0.8159 & \ang{24.4} & \ang{21.4}\\
+\SI{1.5}{\nano\metre} $\times$ \SI{50}{\nano\metre} & 0.8545 & 0.7471 & \ang{73.3} & \ang{69.8}\\
+\bottomrule
+\end{tabular}
+\caption{The reflected field at the centre of a defect, computed both ways.}
+\end{table}
+
+The delay is overestimated by the simple model, by a few percent at
+\SI{100}{\nano\metre} widening to eighteen percent at \SI{25}{\nano\metre},
+and in the expected direction, since forbidding light from spreading sideways
+keeps the whole disturbance concentrated where the defect is.
+
+The second column is the more serious disagreement. The simple model reports
+the reflected magnitude as unchanged to five decimal places, which is the
+result Section~\ref{sec:print} describes as the effect being pure delay. The
+rigorous calculation shows it falling by between three and ten percent,
+because a defect diffracts light out of the specular beam entirely. A model
+built from independent columns has no mechanism for that, so the exact zero it
+reports was a property of the approximation rather than a fact about mirrors.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig/06_columnar_vs_rigorous.png}
+\caption{The reflected field from a \SI{1}{\nano\metre} by
+\SI{50}{\nano\metre} defect, computed both ways. The simple model follows the
+delay closely and misses the dip in magnitude completely.}
+\end{figure}
+
+\subsection{The printed image agrees anyway}
+
+\begin{table}[htbp]
+\centering\small\sffamily
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Defect} & \textbf{Columnar} & \textbf{Rigorous} & \textbf{Ratio}\\
+\midrule
+\SI{1.0}{\nano\metre} $\times$ \SI{100}{\nano\metre} & 59.4 & 59.6 & 1.00\\
+\SI{1.0}{\nano\metre} $\times$ \SI{50}{\nano\metre} & 53.1 & 52.8 & 0.99\\
+\SI{1.0}{\nano\metre} $\times$ \SI{25}{\nano\metre} & 32.4 & 31.5 & 0.97\\
+\SI{0.5}{\nano\metre} $\times$ \SI{50}{\nano\metre} & 27.3 & 26.4 & 0.97\\
+\SI{1.5}{\nano\metre} $\times$ \SI{50}{\nano\metre} & 74.2 & 74.5 & 1.00\\
+\bottomrule
+\end{tabular}
+\caption{Worst-case line-width change over $\pm\SI{100}{\nano\metre}$ of
+defocus, by both methods. The two agree to within three percent despite
+disagreeing substantially about the field that produces the image.}
+\end{table}
+
+The projection optics reconcile the two. At a numerical aperture of $0.33$
+and four-times reduction, the finest detail the optics can transmit from the
+mask corresponds to a period of \SI{164}{\nano\metre}, and every defect
+examined here is narrower than that. The imaging system therefore never
+resolves the shape the two models disagree about. It sees only the integrated
+disturbance, and on that integral they agree closely.
+
+\begin{keyresult}{A split verdict, which is more useful than a single answer}
+For \textbf{printability}, the simple model is vindicated across exactly the
+range it could not previously be defended in, and the warning line drawn on
+Figure~\ref{fig:map} becomes a correction of at most three percent.
+
+For the \textbf{reflected field}, it is not. Any analysis reading that field
+directly rather than through a pupil, which includes the inspection-signal
+modelling Section~\ref{sec:decide} would need, cannot use it, because its
+response in magnitude is absent rather than merely inaccurate.
+
+The comparison is one-dimensional. A round defect diffracts differently from
+the infinitely long ridge modelled here, so the three percent figure is a
+one-dimensional result and a two-dimensional check remains undone.
+\end{keyresult}
 
 
 \section{Deciding whether to prevent, find, or repair a defect}
@@ -1436,10 +1531,13 @@ depend on them, and because a reader is entitled to see them together rather
 than scattered through footnotes.
 
 \begin{enumerate}
-\item \textbf{The imaging approximation fails exactly where the interesting
-defects are.} This is the central qualification of Section~\ref{sec:print}.
-Printability figures for defects narrower than \SI{100}{\nano\metre} describe
-trends rather than values.
+\item \textbf{The reflected field is wrong for narrow defects, even though
+the printed image is right.} Section~\ref{sec:rigorous} measures this against
+a rigorous calculation. Printability figures carry a correction of at most
+three percent and may be used as values, while the field itself is missing
+its response in magnitude entirely and must not be used for anything read
+without a pupil in the way. The comparison is one-dimensional, so a round
+defect has not been checked.
 \item \textbf{The growth law's magnitude is uncalibrated, although its form is
 now properly sourced.} Stearns fixes the exponent while leaving the multiplying
 constant free, so the smoothing length remains an assumption and the polishing
@@ -1505,13 +1603,15 @@ supplies the form of the law while leaving its magnitude free, so
 Section~\ref{sec:growth} remains a bound until a value fitted against measured
 surface data exists. This is the single highest-value missing number in the
 project.
-\item \textbf{One rigorous comparison against an exact solver} at a single
-defect geometry, which would convert Section~\ref{sec:print} from qualitative to
-calibrated and would settle how far the approximation can be trusted.
 \item \textbf{Settling the exponent} between the two candidates for the atom
 energies typical of magnetron sputtering. This is a judgement to be made and
 defended rather than averaged, since it moves the substrate polishing
 specification by a factor of two and a half.
+\item \textbf{A two-dimensional version of the rigorous check.} The
+one-dimensional comparison in Section~\ref{sec:rigorous} vindicated the
+printability map to three percent, and a round defect scatters differently
+from the infinite ridge it assumed, so the figure is not yet known to carry
+over.
 \end{enumerate}
 
 Beyond those, modelling a realistic spread of illumination angles would show how
@@ -1523,7 +1623,11 @@ Sections~\ref{sec:errors} to~\ref{sec:print} should properly be read.
 Several questions remain genuinely open and are recorded here so they are not
 lost. The silicide description needs more than twice the directly measured
 interface width to account for Windt's measured reflectance, and what makes up
-the remainder has not been established. Whether the arrangement of thick and
+the remainder has not been established. The rigorous calculation shows a
+defect removing three to ten percent of the reflected magnitude by diffracting
+light out of the beam, and where that light goes, and whether it is the same
+stray light the scatter discussion in Section~\ref{sec:interfaces} bounds, has
+not been followed up. Whether the arrangement of thick and
 thin silicide that nature produces is optimal by coincidence or for a reason
 visible in the standing wave has not been checked. The saturation
 point at forty-two repeats should be reconciled with molybdenum's absorption
