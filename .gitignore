@@ -38,3 +38,6 @@ report/build.log
 # Literature figures extracted from lit/*.pdf; reproduced under classroom-use
 # terms with citation. Regenerate with pdfimages if needed.
 report/fig-lit/
+
+# Local AI-assistant instructions; not part of the project
+CLAUDE.md

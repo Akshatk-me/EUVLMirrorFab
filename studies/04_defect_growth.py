@@ -169,7 +169,7 @@ finish(fig, [a1, a2], "04_defect_shapes.png",
 # ---------------------------------------------------------------------------
 print(f"\n3. THE TWO UNCALIBRATED CHOICES: EXPONENT m AND SMOOTHING LENGTH L_s")
 print(f"     These are the largest assumptions in the whole defect model, and")
-print(f"     until this session the exponent was not even sourced.")
+print(f"     until then the exponent was not even sourced.")
 print(f"")
 print(f"     m = 2 is what Stearns (1992) actually writes: his Eq. (19) relaxes")
 print(f"     with an isotropic diffusion term nu*grad^2 f, and his Eq. (52) gives")

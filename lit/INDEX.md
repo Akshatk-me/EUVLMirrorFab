@@ -51,7 +51,7 @@ its defect parameterisation is the same one `euvml.defects` uses
 by name. Searching the text finds nothing for "anamorphic", "0.55" or
 "telecentric", and only passing mentions of "pellicle" and "High NA".
 
-**Open question for Akshat.** §2.2.1 says the defect height profile "is not
+**Open question.** §2.2.1 says the defect height profile "is not
 directly added to the mask roughness height profile" — find out what it does
 instead, because it is a statement about how a buried defect is turned into a
 surface phase, which is exactly what `defects.grow_profile` models. Compare

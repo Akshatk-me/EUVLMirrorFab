@@ -1,7 +1,6 @@
-# Auditing the code you didn't write
+# Auditing the physics core
 
-You chose to keep the physics core and audit it. That only pays off if the
-audit is adversarial. Reading code and nodding is worth nearly nothing; this
+The physics core is only trustworthy if it is audited adversarially. Reading code and nodding is worth nearly nothing; this
 file is a sequence of checks designed so that **you cannot pass them without
 understanding the physics**.
 

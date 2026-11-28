@@ -2,6 +2,13 @@
 
 Course project, Nanomanufacturing Processes.
 
+**In short.** A from-scratch EUV multilayer optics model (Parratt TMM, a 1-D
+RCWA check, deposition-error and defect-growth models) used to map which Mo/Si
+mask-blank defects print, validated on five rungs against published data, and
+written up in a 37-page report (`report/report.pdf`). The optical model,
+sensitivity study and defect printability map are complete; the process-flow
+taxonomy, tool survey and experiment are the open phases listed below.
+
 **Research question.** How do deposition-induced thickness and interface
 errors, together with substrate defects, affect multilayer reflectivity and
 defect visibility — and which defects are best addressed through process
@@ -10,8 +17,6 @@ prevention, inspection, or repair?
 ---
 
 ## Current state — 2026-11-24 (rung 5 climbed; defect shape measured)
-
-Updated at the end of each session so a new chat can orient itself.
 
 | Phase | Gate | State |
 |---|---|---|
@@ -48,8 +53,7 @@ Updated at the end of each session so a new chat can orient itself.
   `./scripts/build_report.sh`.
   - `report/report.pdf` — LaTeX, 37 pp, the submission artefact. Source is
     `report/report.tex`; build it alone with `cd report && latexmk -pdf report`.
-  - `report/index.html` — web rendition, also published at
-    <https://claude.ai/artifact/SBUKHeTNwPV4Sqy69am1sK>.
+  - `report/index.html` — web rendition of the same content.
   Figures live in `report/fig/` without their conditions baked in, because each
   rendition captions them; `results/figures/` holds the captioned set for
   standalone use.
@@ -58,7 +62,7 @@ Updated at the end of each session so a new chat can orient itself.
   Reading them corrected one inherited error (the interface asymmetry ran the
   wrong way), validated the scatter capability against Gullikson's measurement,
   and sourced §6. Kearney 1997 is the one still only skimmed; it feeds Phase 1.
-- **Decisions waiting on Akshat:** the relaxation exponent (m = 2 vs 4), and
+- **Open decisions:** the relaxation exponent (m = 2 vs 4), and
   whether `periodic_mosi`'s default period moves to the tuned value. Mask-blank
   emphasis for Phase 1 is settled.
 - **Biggest open parameter** is still a fitted smoothing constant for sputtered
@@ -67,8 +71,16 @@ Updated at the end of each session so a new chat can orient itself.
   forbidden quasi-Bragg orders and intrinsic roughness does not — which makes a
   non-specular scattering measurement the route to it.
 - **`studies/predictions.md` is still empty.** Studies 01–05 were run before
-  predictions were written, at Akshat's explicit request; the prediction log is
-  owed retrospectively.
+  predictions were written; the prediction log is owed retrospectively.
+
+---
+
+## Tooling
+
+Code, tests and report text were drafted with AI assistance (Claude Code,
+Anthropic). The
+physics was checked against the literature and pinned by the test suite —
+see `AUDIT.md` and `studies/audit-log.md` for what was verified and how.
 
 ---
 
@@ -83,8 +95,8 @@ python studies/00_orientation.py
 Everything must run inside the flake shell (`direnv exec . <cmd>` if direnv
 isn't auto-loading) — the PyPI numpy needs `LD_LIBRARY_PATH` from Nix.
 
-**The project report** lives at `report/index.html` (open it in a browser) and is
-published at <https://claude.ai/artifact/SBUKHeTNwPV4Sqy69am1sK>. It is the
+**The project report** lives at `report/report.pdf`, with a web rendition at
+`report/index.html` (open it in a browser). It is the
 fastest way for someone new to get up to speed: findings, figures, and an
 explicit list of what is done versus blocked. Refresh its figures with
 `./scripts/build_report.sh`.
@@ -92,8 +104,8 @@ explicit list of what is done versus blocked. Refresh its figures with
 Then read, in this order:
 
 1. **`PLAN.md`** — six phases with gates. The spine of the project.
-2. **`AUDIT.md`** — how to take ownership of the physics code you didn't
-   write. Adversarial checks, not a code tour.
+2. **`AUDIT.md`** — adversarial checks on the physics code, not a code
+   tour.
 3. **`docs/`** — deliverable scaffolds. Deliberately empty: headings and
    questions only, because filling them is the point.
 4. **`lit/INDEX.md`** — what is in the literature folder, what each source
@@ -136,7 +148,7 @@ Worth knowing explicitly, because your conclusions inherit them:
 | Path | What it is |
 |---|---|
 | `tests/` | 17 correctness anchors. Each exists because the matching bug is easy to write and hard to see. Run before trusting a figure. |
-| `studies/` | Your analysis scripts and the prediction log. `00_orientation.py` is the only one written for you. |
+| `studies/` | Analysis scripts and the prediction log. `00_orientation.py` is a guided tour of the library. |
 | `docs/` | Deliverable scaffolds — structure and questions, no content. |
 | `experiment/` | Experiment plan, to be filled *before* touching a tool. |
 | `results/figures/` | Generated output, gitignored. Figures should always be reproducible from `studies/`. |

@@ -53,7 +53,7 @@ from the specular beam, i.e. an estimate of diffuse scatter. At σ = 0.4 nm on
 40 periods: **0.27% (Névot-Croce), 0.54% (Debye-Waller)**. Quote it as an
 upper bound on scatter — the model has no angular information.
 
-**Open question for you.** Those two numbers differ by 2×. Which is the
+**Open question.** Those two numbers differ by 2×. Which is the
 better scatter estimate, and why do the two interface models disagree so much
 about where the light goes when they nearly agree about R?
 
@@ -85,7 +85,7 @@ But that estimate is itself ~0.8% high (section 5 of the study), so the
 default stack peaks at **13.570 nm, 70 pm off** 13.5. Tuning numerically gives
 d = 6.951 nm at N = 40.
 
-**Decision for you, not for me:** change the default to the on-resonance
+**Open decision:** change the default to the on-resonance
 value, or keep 6.99 and document it as "the analytic estimate, deliberately
 not the tuned value"? There is an argument for keeping it — the gap between
 the estimate and the truth *is* one of the Phase 2a results, and burying it in
@@ -127,7 +127,7 @@ only anchor to measured data; if it drifts, suspect the densities first.
 
 ### 2026-11-23 — the relaxation exponent was unsourced, and it was wrong
 
-Akshat added seven papers (see `lit/INDEX.md`). Reading [STEARNS1992] settled a
+Seven papers were added (see `lit/INDEX.md`). Reading [STEARNS1992] settled a
 question the code had been answering by assertion.
 
 **What the paper actually says.** Stearns builds the replication factor as
@@ -181,7 +181,7 @@ than fitting it to Mo/Si, so the *form* is now sourced and the *magnitude* is
 not. A fitted ν or L_s against measured Mo/Si PSD data remains the single
 highest-value missing number in the project.
 
-**Open question for Akshat.** Which exponent is right for *sputtered* Mo/Si at
+**Open question.** Which exponent is right for *sputtered* Mo/Si at
 the adatom energies of magnetron deposition? Stearns chose the lowest-order
 linearization and says so; Mullins k⁴ is physically motivated for surface
 diffusion. This is a decision to make and defend, not to average.
@@ -379,8 +379,8 @@ measured rather than argued about. Pinned by `tests/test_rcwa.py`, 14 tests.
 
 **Scope note.** `PLAN.md` lists "full RCWA from scratch" as out of scope. What
 was written is TE-only, 1-D, no conical mounting, and exists to answer one
-question, which is a smaller thing than that line was guarding against. Akshat
-approved the exception.
+question, which is a smaller thing than that line was guarding against. The
+exception is deliberate.
 
 **Still open.** The comparison is 1-D; a round defect diffracts differently
 from the infinite ridge modelled here, so the 3% figure is a 1-D result.

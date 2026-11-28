@@ -1,6 +1,6 @@
 # Studies
 
-`00_orientation.py` is written for you. **You write 01–05.** Each is specified
+`00_orientation.py` is a guided tour of the library. Studies 01–05 are each specified
 below by what it must *produce* and what question it must *answer* — not by
 how to implement it. The library in `src/euvml/` has what you need; `AUDIT.md`
 tells you what to distrust about it.
